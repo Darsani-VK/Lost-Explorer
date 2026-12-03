@@ -19,11 +19,14 @@ html, body {
   background: #101713;
 }
 
+html { height: 100vh; height: 100dvh; }
+
 .game-shell {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: 420px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   overflow: hidden;
   isolation: isolate;
   background: #17231b;
@@ -40,6 +43,29 @@ html, body {
   display: block;
   transform-origin: center;
   transition: transform 1.8s cubic-bezier(.2, .7, .2, 1);
+  touch-action: none;
+}
+
+.rotate-device {
+  display: none;
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--paper);
+  text-align: center;
+  background: #101713;
+}
+.rotate-device strong { color: #f0e8d4; font-family: Georgia, serif; font-size: clamp(24px, 7vw, 34px); font-weight: 400; }
+.rotate-device > span:last-child { color: var(--muted); font-size: 13px; }
+.rotate-device-icon { color: var(--gold); font-size: 42px; line-height: 1; }
+
+@media (orientation: portrait) and (pointer: coarse), (max-width: 900px) and (orientation: portrait) {
+  .rotate-device { display: flex; }
 }
 .game-shell:has(#intro-overlay:not([hidden])) #game-canvas {
   animation: intro-scene-dolly 32s ease-in-out infinite alternate;
@@ -77,16 +103,16 @@ html, body {
 .topbar, .bottombar {
   position: absolute;
   z-index: 2;
-  left: clamp(24px, 5.2vw, 82px);
-  right: clamp(24px, 5.2vw, 82px);
+  left: calc(clamp(24px, 5.2vw, 82px) + env(safe-area-inset-left, 0px));
+  right: calc(clamp(24px, 5.2vw, 82px) + env(safe-area-inset-right, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
   color: var(--paper);
 }
 
-.topbar { top: clamp(22px, 4.2vh, 42px); }
-.bottombar { bottom: clamp(23px, 4.1vh, 39px); }
+.topbar { top: calc(clamp(22px, 4.2vh, 42px) + env(safe-area-inset-top, 0px)); }
+.bottombar { bottom: calc(clamp(23px, 4.1vh, 39px) + env(safe-area-inset-bottom, 0px)); }
 
 .brand {
   display: flex;
@@ -1181,13 +1207,13 @@ h1 em { color: #d0b77e; font-weight: 400; }
 
 @media (max-width: 700px) {
   .chapter, .coordinates, .desktop-hint, .discovery { display: none; }
-  .inventory-panel { top: 70px; right: 7vw; min-width: 110px; padding: 8px 9px; }
-  .health-panel { top: 70px; left: 7vw; padding: 7px 8px; }
+  .inventory-panel { top: calc(70px + env(safe-area-inset-top, 0px)); right: calc(7vw + env(safe-area-inset-right, 0px)); min-width: 110px; padding: 8px 9px; }
+  .health-panel { top: calc(70px + env(safe-area-inset-top, 0px)); left: calc(7vw + env(safe-area-inset-left, 0px)); padding: 7px 8px; }
   .health-heart { font-size: 14px; }
   .gameplay-actions { gap: 5px; }
   .gameplay-actions button { padding: 8px 7px; font-size: 7px; letter-spacing: .08em; }
-  .jump-button { right: 7vw; bottom: 132px; min-width: 70px; min-height: 44px; }
-  .save-status { left: 7vw; bottom: 88px; max-width: 48vw; font-size: 7px; line-height: 1.5; }
+  .jump-button { right: calc(7vw + env(safe-area-inset-right, 0px)); bottom: calc(132px + env(safe-area-inset-bottom, 0px)); min-width: 70px; min-height: 44px; }
+  .save-status { left: calc(7vw + env(safe-area-inset-left, 0px)); bottom: calc(88px + env(safe-area-inset-bottom, 0px)); max-width: 48vw; font-size: 7px; line-height: 1.5; }
   .gameplay-overlay { padding: 14px; }
   .gameplay-card { padding: 34px 22px 24px; }
   .gameplay-description { font-size: 13px; }
@@ -1198,7 +1224,7 @@ h1 em { color: #d0b77e; font-weight: 400; }
   .inventory-heading { font-size: 7px; }
   .inventory-slot { width: 20px; height: 20px; }
   .pickup-toast { bottom: 138px; min-width: 190px; }
-  .interaction-prompt { bottom: 70px; min-width: 0; width: min(86vw, 340px); gap: 8px; padding: 8px 10px; }
+  .interaction-prompt { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); min-width: 0; width: min(86vw, 340px); gap: 8px; padding: 8px 10px; }
   .prompt-key, .desktop-inspect { display: none; }
   .mobile-inspect { display: inline; }
   .prompt-copy b { max-width: 40vw; }
@@ -1259,9 +1285,80 @@ h1 em { color: #d0b77e; font-weight: 400; }
   .ambient-note { display: block; font-size: 7px; letter-spacing: .1em; }
   .mobile-hint { display: inline; }
   .scene-copy { top: 45%; left: 7vw; width: 86vw; transform: translateY(-42%); }
-  .topbar, .bottombar { left: 7vw; right: 7vw; }
+  .topbar, .bottombar { left: calc(7vw + env(safe-area-inset-left, 0px)); right: calc(7vw + env(safe-area-inset-right, 0px)); }
   h1 { font-size: clamp(38px, 12vw, 64px); }
   .scene-description { font-size: 13px; }
+}
+
+@media (max-width: 1100px) and (orientation: landscape) and (max-height: 600px) {
+  .topbar, .bottombar { left: calc(3vw + env(safe-area-inset-left, 0px)); right: calc(3vw + env(safe-area-inset-right, 0px)); }
+  .topbar { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .bottombar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .brand { gap: 7px; }
+  .brand-mark { width: 26px; height: 26px; font-size: 16px; }
+  .brand-name, .chapter, .coordinates, .status, .ambient-note, .phase { font-size: 7px; }
+  .chapter, .coordinates, .discovery, .desktop-hint { display: none; }
+  .mobile-hint { display: inline; }
+  .gameplay-actions { gap: 5px; }
+  .gameplay-actions button { min-height: 36px; padding: 7px 8px; font-size: 7px; }
+  .health-panel { top: calc(48px + env(safe-area-inset-top, 0px)); left: calc(3vw + env(safe-area-inset-left, 0px)); padding: 6px 8px; }
+  .inventory-panel { top: calc(48px + env(safe-area-inset-top, 0px)); right: calc(3vw + env(safe-area-inset-right, 0px)); min-width: 100px; padding: 6px 8px; }
+  .inventory-slots { margin-top: 5px; }
+  .inventory-slot { width: 19px; height: 19px; }
+  .clue-progress { margin-top: 5px; padding-top: 5px; }
+  .jump-button { right: calc(3vw + env(safe-area-inset-right, 0px)); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); min-width: 68px; min-height: 42px; }
+  .interaction-prompt { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+  .pickup-toast { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+  .gameplay-overlay, .main-menu-overlay, .intro-overlay, .level-overlay, .clue-overlay { padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+  .gameplay-card { max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); padding: 24px; }
+  .main-menu-content { padding-block: 12px; }
+  .menu-seal { width: 44px; height: 44px; margin-bottom: 8px; }
+  .main-menu-title { font-size: clamp(36px, 9vh, 56px); }
+  .main-menu-tagline { margin: 8px 0 12px; font-size: 16px; }
+  .menu-button { min-height: 44px; }
+  .main-menu-footnote { margin-top: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 650px) {
+  .main-menu-overlay {
+    overflow: hidden;
+    padding: max(4px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .main-menu-content { padding-block: 0; }
+  .menu-seal { width: 32px; height: 32px; margin-bottom: 4px; font-size: 20px; }
+  .main-menu-eyebrow { margin-bottom: 6px; font-size: 7px; }
+  .main-menu-title { font-size: clamp(30px, 8vh, 48px); }
+  .menu-title-divider { margin-top: 5px; }
+  .main-menu-tagline { margin: 4px 0 6px; font-size: clamp(13px, 3.8vh, 17px); }
+  .main-menu-home { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .main-menu-home .menu-button { min-height: 40px; padding-inline: 12px; font-size: 8px; letter-spacing: .12em; }
+  .menu-current-level { grid-column: 1 / -1; gap: 4px; margin-top: 4px; padding-top: 6px; }
+  .menu-current-level > span { font-size: 7px; }
+  .menu-current-level b { font-size: 8px; }
+  .main-menu-footnote { margin-top: 6px; font-size: 6px; }
+  .main-menu-content:has(.menu-level-screen:not([hidden])) .menu-seal,
+  .main-menu-content:has(.menu-level-screen:not([hidden])) .main-menu-tagline { display: none; }
+  .main-menu-content:has(.menu-level-screen:not([hidden])) .main-menu-eyebrow,
+  .main-menu-content:has(.menu-level-screen:not([hidden])) .menu-title-divider { display: none; }
+  .main-menu-content:has(.menu-level-screen:not([hidden])) .main-menu-title { font-size: clamp(24px, 5vh, 32px); }
+  .menu-level-heading { margin-bottom: 7px; }
+  .menu-level-heading p { margin-bottom: 4px; font-size: 7px; }
+  .menu-level-heading h3 { font-size: clamp(18px, 5vh, 26px); }
+  .menu-level-options { gap: 4px; }
+  .menu-level-options .level-option { padding: 2px 10px; }
+  .menu-level-actions { gap: 6px; margin-top: 7px; }
+  .menu-level-actions .menu-button { min-height: 38px; }
+}
+
+@media (orientation: landscape) and (max-height: 260px) {
+  .main-menu-title { font-size: clamp(24px, 7vh, 36px); }
+  .main-menu-tagline { margin-block: 2px 3px; }
+  .main-menu-home .menu-button { min-height: 38px; }
+  .main-menu-content:has(.menu-level-screen:not([hidden])) .main-menu-title { font-size: 20px; }
+  .menu-seal { width: 30px; height: 30px; }
+  .menu-level-heading h3 { font-size: 16px; }
+  .menu-level-options { gap: 2px; }
+  .menu-level-options .level-option { padding-block: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

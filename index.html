@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111813">
   <title>Lost Explorer — The Sunken Sanctum</title>
   <link rel="stylesheet" href="style.css">
@@ -10,6 +10,11 @@
 <body>
   <main class="game-shell" aria-label="Lost Explorer game scene">
     <canvas id="game-canvas" tabindex="-1" aria-label="A moonlit ancient ruin in a jungle"></canvas>
+    <aside class="rotate-device" role="status" aria-live="polite">
+      <span class="rotate-device-icon" aria-hidden="true">↻</span>
+      <strong>Rotate your device</strong>
+      <span>Lost Explorer is best played in landscape.</span>
+    </aside>
     <div class="vignette" aria-hidden="true"></div>
     <header class="topbar">
       <button class="brand brand-button" id="main-menu-home-button" type="button" aria-label="Open main menu">

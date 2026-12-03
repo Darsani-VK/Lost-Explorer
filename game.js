@@ -3,6 +3,7 @@
 
   const canvas = document.getElementById("game-canvas");
   const context = canvas.getContext("2d", { alpha: false });
+  const mobileLandscape = window.matchMedia("(pointer: coarse) and (orientation: landscape)");
   const BASE_WIDTH = 1280;
   const BASE_HEIGHT = 720;
   const INTRO_DURATION_MS = 3000;
@@ -3535,8 +3536,12 @@
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.clearRect(0, 0, width, height);
     context.save();
-    const scaleX = width / BASE_WIDTH;
-    const scaleY = height / BASE_HEIGHT;
+    let scaleX = width / BASE_WIDTH;
+    let scaleY = height / BASE_HEIGHT;
+    if (mobileLandscape.matches) {
+      scaleX = height / BASE_HEIGHT;
+      scaleY = scaleX;
+    }
     context.translate(width / 2 - camera.x * scaleX, height / 2 - camera.y * scaleY);
     context.scale(scaleX, scaleY);
     drawAdventureBackdrop(context, time);
@@ -3773,6 +3778,8 @@
     };
   });
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   resize();
   window.requestAnimationFrame(render);
 })();

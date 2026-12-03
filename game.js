@@ -14,14 +14,15 @@
   const LEGACY_SAVE_KEY = "lostExplorer.level1.v1";
   const PLAYER_WIDTH = 30;
   const PLAYER_HEIGHT = 72;
-  const LEVEL_TWO_HEADROOM = 24;
+  const PLAYER_HITBOX_WIDTH = 32;
+  const PLAYER_HITBOX_HEIGHT = 68;
   const GRAVITY = 1120;
   const PLAYER_SPEED = 245;
   const PLAYER_JUMP = 360;
   const platform = (id, x, y, width, type, checkpoint, motion) => ({
     id, x, baseX: x, y, baseY: y, width, thickness: type === "ground" ? 48 : 28,
     type: type || "stone", checkpoint: checkpoint === true, motion: motion || null,
-    currentX: x, collapseTimer: 0, hiddenUntil: 0
+    currentX: x, previousY: y, collapseTimer: 0, hiddenUntil: 0
   });
   const makeArtifact = (id, name, kind, x, y, platformId, history) => ({
     id, name, kind, x, y, platformId, history, phase: x / 150, collected: false, revealed: false
@@ -103,18 +104,18 @@
         platform("l2-checkpoint-a", 2325, 550, 145, "checkpoint", true),
         platform("l2-step-d", 2525, 500, 95, "stone"),
         platform("l2-storm-pedestal", 2690, 445, 95, "pedestal"),
-        platform("l2-moving-c", 3050, 535, 90, "moving", false, { axis: "x", amplitude: 75, speed: 1.5, phase: 1.5 }),
+        platform("l2-moving-c", 3010, 535, 90, "moving", false, { axis: "x", amplitude: 75, speed: 1.5, phase: 1.5 }),
         platform("l2-bridge-c", 3255, 485, 105, "broken"),
         platform("l2-crumble-b", 3440, 535, 82, "crumbling"),
         platform("l2-step-e", 3610, 480, 90, "stone"),
         platform("l2-checkpoint-b", 3790, 550, 135, "checkpoint", true),
-        platform("l2-step-f", 3990, 505, 78, "stone"),
-        platform("l2-moving-d", 4160, 550, 86, "moving", false, { axis: "x", amplitude: 65, speed: 1.5, phase: 2.1 }),
-        platform("l2-heart-pedestal", 4340, 500, 78, "pedestal"),
-        platform("l2-bridge-d", 4515, 510, 105, "broken"),
-        platform("l2-crumble-c", 4705, 555, 82, "crumbling"),
-        platform("l2-step-g", 4880, 505, 92, "stone"),
-        platform("l2-moving-e", 5070, 550, 82, "moving", false, { axis: "x", amplitude: 75, speed: 1.7, phase: 3 }),
+        platform("l2-step-f", 3990, 505, 90, "stone"),
+        platform("l2-moving-d", 4160, 550, 96, "moving", false, { axis: "x", amplitude: 40, speed: 1.5, phase: 2.1 }),
+        platform("l2-heart-pedestal", 4294, 500, 90, "pedestal"),
+        platform("l2-bridge-d", 4515, 510, 120, "broken"),
+        platform("l2-crumble-c", 4705, 555, 92, "crumbling"),
+        platform("l2-step-g", 4880, 505, 102, "stone"),
+        platform("l2-moving-e", 5070, 550, 94, "moving", false, { axis: "x", amplitude: 60, speed: 1.7, phase: 3 }),
         platform("l2-approach", 5280, 610, 660, "ground", true),
         platform("l2-final-step", 5990, 550, 120, "stone"),
         platform("l2-gate-court", 6180, 610, 670, "ground", true)
@@ -122,7 +123,7 @@
       artifacts: [
         makeArtifact("moon-circlet", "Moon Circlet", "disc", 1580, 433, "l2-moon-pedestal", "This pale silver-gold circlet was worn by the ziggurat's night-watchers. Its inner band records the first phase of the mountain calendar."),
         makeArtifact("storm-vessel", "Storm Vessel", "shard", 2737, 413, "l2-storm-pedestal", "A sealed vessel that still hums before the rain. The etched spiral describes the storm that hid the upper stairs."),
-        makeArtifact("jade-heart", "Jade Heart", "idol", 4380, 468, "l2-heart-pedestal", "A green stone heart held by a tiny guardian. Its inscription names it as the final offering to the summit gate.")
+        makeArtifact("jade-heart", "Jade Heart", "idol", 4340, 468, "l2-heart-pedestal", "A green stone heart held by a tiny guardian. Its inscription names it as the final offering to the summit gate.")
       ],
       clues: [
         makeClue("l2-moon-clue", "The Night Calendar", "☼", "gate", 1440, 465, "moon-circlet", "The Moon Circlet rests on the narrow ledge. Its light begins the offering sequence."),
@@ -130,10 +131,10 @@
         makeClue("l2-heart-clue", "The Summit Vow", "ᚣ", "roots", 4110, 465, "jade-heart", "The Jade Heart is last. The summit path narrows, but the guardian's mark remains above the clouds.")
       ],
       hazards: [
-        { x: 1128, y: 488, width: 32, height: 18, axis: "y", amplitude: 10, speed: 1.2, phase: .1, hitboxOffsetY: 8 },
+        { x: 1128, y: 488, width: 32, height: 18, axis: "y", amplitude: 10, speed: 1.2, phase: .1 },
         { x: 2395, y: 500, width: 34, height: 18, axis: "x", amplitude: 30, speed: 1.5, phase: 1 },
         { x: 3530, y: 496, width: 38, height: 20, axis: "y", amplitude: 8, speed: 1.5, phase: 2 },
-        { x: 4800, y: 503, width: 40, height: 20, axis: "x", amplitude: 70, speed: 1.7, phase: 2.7 }
+        { x: 4775, y: 470, width: 40, height: 20, axis: "x", amplitude: 35, speed: 1.7, phase: 2.7 }
       ]
     },
     3: {
@@ -159,7 +160,7 @@
         platform("l3-crumble-a", 1525, 550, 78, "crumbling"),
         platform("l3-bridge-b", 1700, 505, 88, "broken"),
         platform("l3-moving-b", 1880, 555, 76, "moving", false, { axis: "x", amplitude: 110, speed: 2.2, phase: .7 }),
-        platform("l3-ember-pedestal", 2090, 440, 74, "pedestal"),
+        platform("l3-ember-pedestal", 2090, 500, 74, "pedestal"),
         platform("l3-bridge-c", 2260, 500, 90, "broken"),
         platform("l3-step-c", 2440, 455, 74, "stone"),
         platform("l3-checkpoint-a", 2610, 550, 120, "checkpoint", true),
@@ -168,13 +169,13 @@
         platform("l3-bridge-d", 3170, 495, 85, "broken"),
         platform("l3-step-d", 3350, 445, 74, "stone"),
         platform("l3-moving-d", 3520, 520, 75, "moving", false, { axis: "x", amplitude: 120, speed: 2.5, phase: 1.7 }),
-        platform("l3-crown-pedestal", 3740, 410, 74, "pedestal"),
+        platform("l3-crown-pedestal", 3740, 470, 74, "pedestal"),
         platform("l3-bridge-e", 3910, 480, 86, "broken"),
         platform("l3-checkpoint-b", 4090, 550, 120, "checkpoint", true),
-        platform("l3-step-e", 4300, 485, 72, "stone"),
+        platform("l3-step-e", 4300, 495, 72, "stone"),
         platform("l3-moving-e", 4475, 545, 75, "moving", false, { axis: "y", amplitude: 60, speed: 2.6, phase: 2.2 }),
         platform("l3-bridge-f", 4650, 490, 82, "broken"),
-        platform("l3-seal-pedestal", 4830, 425, 76, "pedestal"),
+        platform("l3-seal-pedestal", 4830, 435, 76, "pedestal"),
         platform("l3-crumble-c", 5000, 500, 75, "crumbling"),
         platform("l3-moving-f", 5170, 550, 72, "moving", false, { axis: "x", amplitude: 125, speed: 2.8, phase: 2.8 }),
         platform("l3-bridge-g", 5370, 495, 82, "broken"),
@@ -183,13 +184,13 @@
         platform("l3-moving-g", 5930, 500, 72, "moving", false, { axis: "y", amplitude: 62, speed: 3, phase: 3.2 }),
         platform("l3-bridge-h", 6110, 550, 80, "broken"),
         platform("l3-final-route", 6290, 610, 900, "ground", true),
-        platform("l3-gate-step", 7240, 545, 125, "stone"),
+        platform("l3-gate-step", 7240, 555, 125, "stone"),
         platform("l3-gate-court", 7430, 610, 620, "ground", true)
       ],
       artifacts: [
-        makeArtifact("ember-eye", "Ember Eye", "shard", 2127, 408, "l3-ember-pedestal", "A red-gold lens set in dark glass. The final keepers used its reflection to navigate the canopy during lightning storms."),
-        makeArtifact("root-crown", "Root Crown", "idol", 3777, 378, "l3-crown-pedestal", "A crown of braided jade and petrified wood. Its tiny runes name the oldest tree as the keeper of the second key."),
-        makeArtifact("obsidian-seal", "Obsidian Seal", "disc", 4868, 393, "l3-seal-pedestal", "A black volcanic seal with a bright edge. It is the final relic and bears the mark of the canopy's last gate.")
+        makeArtifact("ember-eye", "Ember Eye", "shard", 2127, 468, "l3-ember-pedestal", "A red-gold lens set in dark glass. The final keepers used its reflection to navigate the canopy during lightning storms."),
+        makeArtifact("root-crown", "Root Crown", "idol", 3777, 438, "l3-crown-pedestal", "A crown of braided jade and petrified wood. Its tiny runes name the oldest tree as the keeper of the second key."),
+        makeArtifact("obsidian-seal", "Obsidian Seal", "disc", 4868, 403, "l3-seal-pedestal", "A black volcanic seal with a bright edge. It is the final relic and bears the mark of the canopy's last gate.")
       ],
       clues: [
         makeClue("l3-ember-clue", "The Lightning Chronicle", "☼", "gate", 1850, 510, "ember-eye", "The Ember Eye begins the final sequence. It waits on a small pedestal beyond the first storm bridge."),
@@ -319,6 +320,7 @@
       x: entry.baseX,
       y: entry.baseY,
       currentX: entry.baseX,
+      previousY: entry.baseY,
       motion: entry.motion && { ...entry.motion },
       collapseTimer: 0,
       hiddenUntil: 0
@@ -704,8 +706,8 @@
 
   function getPlayerBounds() {
     return {
-      minX: PLAYER_WIDTH / 2,
-      maxX: activeLevel.worldWidth - PLAYER_WIDTH / 2,
+      minX: PLAYER_HITBOX_WIDTH / 2,
+      maxX: activeLevel.worldWidth - PLAYER_HITBOX_WIDTH / 2,
       minY: 0,
       maxY: BASE_HEIGHT + 180
     };
@@ -1620,7 +1622,7 @@
       left,
       right: left + platform.width,
       top: platform.y,
-      bottom: platform.y + platform.thickness
+      bottom: platform.y + 7 + platform.thickness
     };
   }
 
@@ -2524,7 +2526,7 @@
     });
     if (Number.isInteger(progress.health)) health = Math.max(0, Math.min(MAX_HEALTH, progress.health));
     if (progress.player && isFiniteNumber(progress.player.x) && isFiniteNumber(progress.player.y)) {
-      player.x = Math.max(PLAYER_WIDTH / 2, Math.min(activeLevel.worldWidth - PLAYER_WIDTH / 2, progress.player.x));
+      player.x = Math.max(PLAYER_HITBOX_WIDTH / 2, Math.min(activeLevel.worldWidth - PLAYER_HITBOX_WIDTH / 2, progress.player.x));
       player.y = Math.max(0, Math.min(BASE_HEIGHT + 180, progress.player.y));
       player.verticalVelocity = isFiniteNumber(progress.player.verticalVelocity)
         ? Math.max(-1400, Math.min(1400, progress.player.verticalVelocity)) : 0;
@@ -2534,7 +2536,7 @@
       player.facingX = progress.player.facingX === -1 ? -1 : 1;
       if (player.grounded) {
         const support = platforms.find((entry) => entry.id === player.platformId);
-        if (support && getPlatformSegments(support).some((segment) => player.x >= segment.left && player.x <= segment.right)) {
+        if (support && platformSupportsPlayer(support, player.x)) {
           player.y = support.y;
           player.verticalVelocity = 0;
         } else {
@@ -2633,6 +2635,7 @@
       entry.x = entry.baseX;
       entry.currentX = entry.baseX;
       entry.y = entry.baseY;
+      entry.previousY = entry.baseY;
       entry.collapseTimer = 0;
       entry.hiddenUntil = 0;
     });
@@ -2817,19 +2820,24 @@
 
   function takeDamage() {
     if (damageCooldown > 0 || gameOver) return;
-    const playerRect = {
-      left: player.x - PLAYER_WIDTH / 2 + 3,
-      right: player.x + PLAYER_WIDTH / 2 - 3,
-      top: player.y - PLAYER_HEIGHT + 4,
-      bottom: player.y
-    };
+    const playerHitboxes = [
+      { left: player.x - 9, right: player.x + 9, top: player.y - PLAYER_HITBOX_HEIGHT, bottom: player.y - 46 },
+      { left: player.x - 16, right: player.x + 11, top: player.y - 61, bottom: player.y - 30 },
+      { left: player.x - 12, right: player.x + 12, top: player.y - 49, bottom: player.y - 22 },
+      { left: player.x - 19, right: player.x - 7, top: player.y - 45, bottom: player.y - 26 },
+      { left: player.x + 7, right: player.x + 19, top: player.y - 45, bottom: player.y - 26 },
+      { left: player.x - 15, right: player.x - 3, top: player.y - 24, bottom: player.y - 2 },
+      { left: player.x + 3, right: player.x + 15, top: player.y - 24, bottom: player.y - 2 }
+    ];
     const hit = hazards.some((hazard) => {
       const left = hazard.currentX - hazard.width / 2;
       const right = hazard.currentX + hazard.width / 2;
-      const hitboxY = hazard.currentY + (hazard.hitboxOffsetY || 0);
-      const top = hitboxY - hazard.height / 2;
-      const bottom = hitboxY + hazard.height / 2;
-      return playerRect.left < right && playerRect.right > left && playerRect.top < bottom && playerRect.bottom > top;
+      const top = hazard.currentY - hazard.height / 2;
+      const bottom = hazard.currentY + hazard.height / 2;
+      return playerHitboxes.some((playerRect) => (
+        playerRect.left < right && playerRect.right > left
+        && playerRect.top < bottom && playerRect.bottom > top
+      ));
     });
     if (!hit) return;
     loseHeartAndRespawn("A moving obstacle struck you.");
@@ -3347,9 +3355,10 @@
 
   function updateWorldMotion(dt, time) {
     platforms.forEach((entry) => {
-      if (!entry.motion) return;
       const previousX = entry.currentX;
       const previousY = entry.y;
+      entry.previousY = previousY;
+      if (!entry.motion) return;
       const phase = time / 1000 * entry.motion.speed + entry.motion.phase;
       const offset = Math.sin(phase) * entry.motion.amplitude;
       entry.currentX = entry.baseX + (entry.motion.axis === "x" ? offset : 0);
@@ -3385,8 +3394,40 @@
 
   function platformSupportsPlayer(entry, x) {
     return getPlatformSegments(entry).some((segment) => (
-      x + PLAYER_WIDTH * .35 > segment.left && x - PLAYER_WIDTH * .35 < segment.right
+      x + PLAYER_HITBOX_WIDTH / 2 > segment.left && x - PLAYER_HITBOX_WIDTH / 2 < segment.right
     ));
+  }
+
+  function resolvePlatformSideMovement(startX, requestedX, time) {
+    const direction = Math.sign(requestedX - startX);
+    if (!direction) return requestedX;
+
+    const halfPlayerWidth = PLAYER_HITBOX_WIDTH / 2;
+    const playerTop = player.y - PLAYER_HITBOX_HEIGHT;
+    let resolvedX = requestedX;
+    platforms.forEach((entry) => {
+      if (entry.hiddenUntil > time) return;
+      const footprint = getPlatformFootprint(entry);
+      if (player.y <= footprint.top || playerTop >= footprint.bottom) return;
+
+      getPlatformSegments(entry).forEach((segment) => {
+        const overlapsAtStart = startX + halfPlayerWidth > segment.left
+          && startX - halfPlayerWidth < segment.right;
+        if (overlapsAtStart) {
+          const leftLimit = segment.left - halfPlayerWidth;
+          const rightLimit = segment.right + halfPlayerWidth;
+          resolvedX = Math.abs(startX - leftLimit) <= Math.abs(rightLimit - startX)
+            ? leftLimit : rightLimit;
+        } else if (direction > 0 && startX + halfPlayerWidth <= segment.left
+          && resolvedX + halfPlayerWidth > segment.left) {
+          resolvedX = Math.min(resolvedX, segment.left - halfPlayerWidth);
+        } else if (direction < 0 && startX - halfPlayerWidth >= segment.right
+          && resolvedX - halfPlayerWidth < segment.right) {
+          resolvedX = Math.max(resolvedX, segment.right + halfPlayerWidth);
+        }
+      });
+    });
+    return resolvedX;
   }
 
   function activateCheckpoint(entry) {
@@ -3445,11 +3486,14 @@
     player.jumpRequested = false;
 
     const oldX = player.x;
-    const nextX = Math.max(PLAYER_WIDTH / 2, Math.min(activeLevel.worldWidth - PLAYER_WIDTH / 2, player.x + player.vx * dt));
+    const requestedX = Math.max(PLAYER_HITBOX_WIDTH / 2, Math.min(activeLevel.worldWidth - PLAYER_HITBOX_WIDTH / 2, player.x + player.vx * dt));
+    const nextX = resolvePlatformSideMovement(oldX, requestedX, time);
+    if (Math.abs(nextX - requestedX) > .001) player.vx = 0;
     const gateBarrierHit = !gate.opened
-      && nextX + PLAYER_WIDTH / 2 > gate.x - 42
-      && nextX - PLAYER_WIDTH / 2 < gate.x + 42
-      && player.y > gate.y && player.y - PLAYER_HEIGHT < gate.y + 180;
+      && nextX + PLAYER_HITBOX_WIDTH / 2 > gate.x - 42
+      && nextX - PLAYER_HITBOX_WIDTH / 2 < gate.x + 42
+      && player.y > gate.y
+      && player.y - PLAYER_HITBOX_HEIGHT < gate.y + 180;
     player.x = gateBarrierHit ? oldX : nextX;
     if (gateBarrierHit) {
       player.vx = 0;
@@ -3470,7 +3514,12 @@
     let landing = null;
     if (player.verticalVelocity >= 0) {
       platforms.forEach((entry) => {
-        if (entry.hiddenUntil > time || entry.y < oldFootY - 1 || entry.y > nextY) return;
+        const wasStandingOnPlatform = player.grounded && player.platformId === entry.id;
+        const previousPlatformY = entry.previousY === undefined ? entry.y : entry.previousY;
+        const crossedTop = wasStandingOnPlatform
+          ? entry.y >= oldFootY - 1 && entry.y <= nextY
+          : previousPlatformY >= oldFootY - 1 && entry.y <= nextY;
+        if (entry.hiddenUntil > time || !crossedTop) return;
         if (!platformSupportsPlayer(entry, player.x)) return;
         if (!landing || entry.y < landing.y) landing = entry;
       });
@@ -3481,28 +3530,21 @@
         player.platformId = landing.id;
         activateCheckpoint(landing);
       }
-    } else {
-      platforms.forEach((entry) => {
-        // Skip hidden platforms and ensure horizontal overlap.
-        if (entry.hiddenUntil > time || !platformSupportsPlayer(entry, player.x)) return;
-        // Ignore the platform the player is currently standing on.
-        if (player.platformId && entry.id === player.platformId) return;
-        // The player can hit the underside before reaching the platform top.
-        const platformBottom = entry.y + entry.thickness - (currentLevelId === 2 ? LEVEL_TWO_HEADROOM : 0);
-        // Apply only when moving upward.
-        if (player.verticalVelocity < 0) {
-          // Use the tall hit‑box for head calculations.
-          const previousHead = oldFootY - PLAYER_HEIGHT;
-          const nextHead = nextY - PLAYER_HEIGHT;
-          // Detect crossing the platform underside while moving upward.
-          if (previousHead > platformBottom && nextHead <= platformBottom) {
-            // Position player just below the platform.
-            nextY = platformBottom + PLAYER_HEIGHT;
-            player.verticalVelocity = 0;
-          }
-        }
-      });
     }
+    platforms.forEach((entry) => {
+      if (entry.hiddenUntil > time || !platformSupportsPlayer(entry, player.x)) return;
+      if (player.platformId && entry.id === player.platformId) return;
+      const platformBottom = getPlatformFootprint(entry).bottom;
+      const previousPlatformBottom = platformBottom + (entry.previousY === undefined ? 0 : entry.previousY - entry.y);
+      const previousHead = oldFootY - PLAYER_HITBOX_HEIGHT;
+      const nextHead = nextY - PLAYER_HITBOX_HEIGHT;
+      const platformMovesDown = platformBottom > previousPlatformBottom;
+      if ((player.verticalVelocity < 0 || platformMovesDown)
+        && previousHead > previousPlatformBottom && nextHead <= platformBottom) {
+        nextY = platformBottom + PLAYER_HITBOX_HEIGHT;
+        player.verticalVelocity = Math.max(0, player.verticalVelocity);
+      }
+    });
     player.y = Math.max(-PLAYER_HEIGHT, nextY);
 
     damageCooldown = Math.max(0, damageCooldown - dt);

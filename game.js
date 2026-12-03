@@ -516,7 +516,6 @@
     resetIntroductionSequence();
     gameStarted = true;
     hasStartedGame = true;
-    gameOver = false;
     document.querySelector(".game-shell").classList.add("is-playing-level");
     updateCheckpointDisplay();
     pressedKeys.clear();

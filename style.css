@@ -1363,6 +1363,15 @@ h1 em { color: #d0b77e; font-weight: 400; }
   .main-menu-footnote { margin-top: 12px; }
 }
 
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 600px) {
+  .checkpoint-status, .save-status {
+    left: calc(3vw + 120px + env(safe-area-inset-left, 0px));
+    right: calc(3vw + env(safe-area-inset-right, 0px));
+  }
+  .checkpoint-status { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+  .save-status { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (orientation: landscape) and (max-height: 650px) {
   .main-menu-overlay {
     overflow: hidden;

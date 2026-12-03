@@ -460,6 +460,48 @@ h1 em { color: #d0b77e; font-weight: 400; }
 }
 .jump-button span { color: #dfc580; font-size: 17px; line-height: 1; }
 .jump-button:active { transform: translateY(2px) scale(.97); }
+.movement-joystick {
+  --stick-x: 0px;
+  --stick-y: 0px;
+  position: absolute;
+  z-index: 4;
+  bottom: calc(clamp(18px, 4vh, 40px) + env(safe-area-inset-bottom, 0px));
+  left: calc(clamp(12px, 3vw, 34px) + env(safe-area-inset-left, 0px));
+  display: none;
+  width: clamp(84px, 17vw, 132px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(211, 183, 123, .58);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(211, 183, 123, .19), rgba(15, 23, 18, .64) 72%);
+  box-shadow: inset 0 0 22px rgba(211, 183, 123, .12), 0 6px 22px rgba(0, 0, 0, .28);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.movement-joystick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(38px, 8vw, 58px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(240, 222, 174, .84);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(233, 211, 153, .84), rgba(126, 101, 51, .84) 70%);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .38), inset 0 0 10px rgba(255, 242, 202, .2);
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--stick-x)), calc(-50% + var(--stick-y)));
+  transition: box-shadow .12s ease;
+}
+.movement-joystick.is-active .movement-joystick-knob { box-shadow: 0 3px 16px rgba(211, 183, 123, .48), inset 0 0 12px rgba(255, 242, 202, .32); }
+@media (pointer: coarse) and (hover: none) {
+  .movement-joystick { display: block; }
+}
+.game-shell:has(#main-menu-overlay:not([hidden])) .movement-joystick,
+.game-shell:has(#intro-overlay:not([hidden])) .movement-joystick,
+.game-shell:has(#clue-overlay:not([hidden])) .movement-joystick,
+.game-shell:has(#level-manager:not([hidden])) .movement-joystick,
+.game-shell:has(.gameplay-overlay:not([hidden])) .movement-joystick,
+.game-shell:has(#level-transition:not([hidden])) .movement-joystick { visibility: hidden; pointer-events: none; }
 .gameplay-overlay {
   position: absolute;
   z-index: 8;
@@ -1307,6 +1349,8 @@ h1 em { color: #d0b77e; font-weight: 400; }
   .inventory-slot { width: 19px; height: 19px; }
   .clue-progress { margin-top: 5px; padding-top: 5px; }
   .jump-button { right: calc(3vw + env(safe-area-inset-right, 0px)); bottom: calc(46px + env(safe-area-inset-bottom, 0px)); min-width: 68px; min-height: 42px; }
+  .movement-joystick { bottom: calc(42px + env(safe-area-inset-bottom, 0px)); left: calc(3vw + env(safe-area-inset-left, 0px)); width: clamp(76px, 25vh, 108px); }
+  .movement-joystick-knob { width: clamp(36px, 11vh, 50px); }
   .interaction-prompt { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
   .pickup-toast { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
   .gameplay-overlay, .main-menu-overlay, .intro-overlay, .level-overlay, .clue-overlay { padding-top: max(12px, env(safe-area-inset-top, 0px)); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }

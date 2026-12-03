@@ -78,6 +78,10 @@
       <span class="mobile-inspect" id="mobile-interaction-action">TAP TO READ</span>
     </button>
 
+    <div class="movement-joystick" id="movement-joystick" role="group" aria-label="Movement joystick. Drag left or right to move.">
+      <span class="movement-joystick-knob" id="movement-joystick-knob" aria-hidden="true"></span>
+    </div>
+
     <button class="jump-button" id="jump-button" type="button" aria-label="Jump" aria-keyshortcuts="Space">
       <span aria-hidden="true">↑</span><b>JUMP</b>
     </button>
@@ -100,7 +104,7 @@
       <div class="status"><span class="status-indicator"></span> ENVIRONMENT STABLE <span class="status-divider">·</span> 18:42</div>
       <div class="ambient-note" aria-label="Movement controls">
         <span class="desktop-hint">A / D OR ← / → <b>MOVE</b> · SPACE <b>JUMP</b> · E <b>INTERACT</b></span>
-        <span class="mobile-hint">TAP TO MOVE · USE JUMP BUTTON</span>
+        <span class="mobile-hint">DRAG TO MOVE · USE JUMP BUTTON</span>
       </div>
       <button class="phase level-manager-toggle" id="level-manager-toggle" type="button" aria-haspopup="dialog" aria-controls="level-manager" aria-expanded="false">
         LEVEL <b id="level-current">01</b><span class="phase-line"></span><span class="phase-total" id="level-total">03</span>

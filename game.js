@@ -216,6 +216,9 @@
     z: 0, verticalVelocity: 0, grounded: true, platformId: "l1-start", jumpRequested: false
   };
   const pressedKeys = new Set();
+  let joystickAxis = 0;
+  let joystickPointerId = null;
+  let joystickSuppressed = false;
   let activeLevel = levelBlueprints[1];
   let artifacts = activeLevel.artifacts.map((artifact) => ({ ...artifact }));
   let platforms = activeLevel.platforms.map((entry) => ({ ...entry, motion: entry.motion && { ...entry.motion } }));
@@ -2883,6 +2886,11 @@
     if (player.grounded) player.jumpRequested = true;
   }
 
+  function isMovementInputEnabled() {
+    return gameStarted && !gameTransitioning && !activeClue && !activeArtifact && !levelManagerOpen
+      && !paused && !journalOpen && !gatePuzzleOpen && !gameOver;
+  }
+
   function openPauseMenu() {
     if (!gameStarted || gameOver || paused || gameTransitioning || activeClue || activeArtifact || journalOpen || gatePuzzleOpen) return;
     paused = true;
@@ -3395,11 +3403,15 @@
   }
 
   function updatePlayer(dt, time) {
-    if (!gameStarted || gameTransitioning || activeClue || activeArtifact || levelManagerOpen
-      || paused || journalOpen || gatePuzzleOpen || gameOver) {
+    if (!isMovementInputEnabled()) {
       player.vx = 0;
       player.vy = 0;
       player.target = null;
+      if (joystickPointerId !== null) {
+        joystickSuppressed = true;
+        joystickAxis = 0;
+        resetJoystickVisual();
+      }
       if (gameStarted && !gameOver) refreshNearbyClue();
       return;
     }
@@ -3410,7 +3422,7 @@
 
     const right = pressedKeys.has("d") || pressedKeys.has("arrowright");
     const left = pressedKeys.has("a") || pressedKeys.has("arrowleft");
-    let direction = Number(right) - Number(left);
+    let direction = joystickAxis || Number(right) - Number(left);
     if (direction) {
       player.target = null;
     } else if (player.target) {
@@ -3566,6 +3578,83 @@
   function getMovementKey(event) {
     return movementKeys.get(event.code) || movementKeyAliases.get(event.key.toLowerCase());
   }
+
+  const movementJoystick = document.getElementById("movement-joystick");
+  const movementJoystickKnob = document.getElementById("movement-joystick-knob");
+
+  function resetJoystickVisual() {
+    movementJoystick.style.setProperty("--stick-x", "0px");
+    movementJoystick.style.setProperty("--stick-y", "0px");
+    movementJoystick.classList.remove("is-active");
+  }
+
+  function updateJoystickFromPointer(event) {
+    if (event.pointerId !== joystickPointerId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!isMovementInputEnabled()) {
+      joystickSuppressed = true;
+      joystickAxis = 0;
+      resetJoystickVisual();
+      return;
+    }
+    if (joystickSuppressed) return;
+
+    const bounds = movementJoystick.getBoundingClientRect();
+    const maxOffset = Math.max(1, bounds.width / 2 - movementJoystickKnob.offsetWidth / 2 - 2);
+    let offsetX = event.clientX - (bounds.left + bounds.width / 2);
+    let offsetY = event.clientY - (bounds.top + bounds.height / 2);
+    const distance = Math.hypot(offsetX, offsetY);
+    if (distance > maxOffset) {
+      const ratio = maxOffset / distance;
+      offsetX *= ratio;
+      offsetY *= ratio;
+    }
+
+    const rawAxis = offsetX / maxOffset;
+    const deadZone = .16;
+    joystickAxis = Math.abs(rawAxis) <= deadZone
+      ? 0
+      : Math.sign(rawAxis) * (Math.abs(rawAxis) - deadZone) / (1 - deadZone);
+    movementJoystick.style.setProperty("--stick-x", `${offsetX}px`);
+    movementJoystick.style.setProperty("--stick-y", `${offsetY}px`);
+    movementJoystick.classList.toggle("is-active", joystickAxis !== 0);
+  }
+
+  function releaseJoystick(event) {
+    if (event) {
+      if (event.pointerId !== joystickPointerId) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const pointerId = joystickPointerId;
+    joystickPointerId = null;
+    joystickAxis = 0;
+    joystickSuppressed = false;
+    resetJoystickVisual();
+    if (pointerId !== null && movementJoystick.hasPointerCapture(pointerId)) {
+      movementJoystick.releasePointerCapture(pointerId);
+    }
+  }
+
+  function cancelJoystickInput() {
+    releaseJoystick();
+  }
+
+  movementJoystick.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!isMovementInputEnabled() || joystickPointerId !== null
+      || event.pointerType === "mouse" && event.button !== 0) return;
+    joystickPointerId = event.pointerId;
+    joystickSuppressed = false;
+    movementJoystick.setPointerCapture(event.pointerId);
+    updateJoystickFromPointer(event);
+  });
+  movementJoystick.addEventListener("pointermove", updateJoystickFromPointer);
+  movementJoystick.addEventListener("pointerup", releaseJoystick);
+  movementJoystick.addEventListener("pointercancel", releaseJoystick);
+  movementJoystick.addEventListener("lostpointercapture", releaseJoystick);
 
   const interactionPrompt = document.getElementById("interaction-prompt");
   const clueOverlay = document.getElementById("clue-overlay");
@@ -3753,19 +3842,25 @@
       return;
     }
 
-    if (paused || journalOpen || gatePuzzleOpen || gameOver) return;
+    if (!isMovementInputEnabled()) return;
     const key = getMovementKey(event);
     if (key && !event.altKey && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
-      if (!activeClue) pressedKeys.add(key);
+      pressedKeys.add(key);
     }
   });
   window.addEventListener("keyup", (event) => {
     const key = getMovementKey(event);
     if (key) pressedKeys.delete(key);
   });
-  window.addEventListener("blur", () => pressedKeys.clear());
-  window.addEventListener("pagehide", saveLevelOneProgress);
+  window.addEventListener("blur", () => {
+    pressedKeys.clear();
+    cancelJoystickInput();
+  });
+  window.addEventListener("pagehide", () => {
+    cancelJoystickInput();
+    saveLevelOneProgress();
+  });
   canvas.addEventListener("pointerdown", (event) => {
     if (!gameStarted || gameTransitioning || paused || activeClue || activeArtifact || journalOpen || gatePuzzleOpen || gameOver) return;
     const bounds = canvas.getBoundingClientRect();
@@ -3778,7 +3873,10 @@
     };
   });
   window.addEventListener("resize", resize);
-  window.addEventListener("orientationchange", resize);
+  window.addEventListener("orientationchange", () => {
+    cancelJoystickInput();
+    resize();
+  });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
   resize();
   window.requestAnimationFrame(render);

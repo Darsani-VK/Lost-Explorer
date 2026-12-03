@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111813">
+  <title>Lost Explorer — The Sunken Sanctum</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell" aria-label="Lost Explorer game scene">
+    <canvas id="game-canvas" tabindex="-1" aria-label="A moonlit ancient ruin in a jungle"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      <button class="brand brand-button" id="main-menu-home-button" type="button" aria-label="Open main menu">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-name">LOST <b>EXPLORER</b></span>
+      </button>
+      <div class="chapter"><span class="chapter-dot"></span> FIELD NOTES <span class="chapter-divider">/</span> <span id="chapter-level">01</span></div>
+      <div class="coordinates"><span>SECTOR</span> <b>04° 18′ N</b><i></i><b>73° 42′ W</b></div>
+      <div class="gameplay-actions" aria-label="Expedition controls">
+        <button id="journal-button" type="button" aria-haspopup="dialog" aria-controls="journal-overlay">FIELD NOTES</button>
+        <button id="pause-button" type="button" aria-haspopup="dialog" aria-controls="pause-overlay">Ⅱ PAUSE</button>
+      </div>
+    </header>
+
+    <section class="scene-copy" aria-label="Location">
+      <p class="eyebrow"><span></span> UNCHARTED TERRITORY</p>
+      <h1>The Sunken<br><em>Sanctum</em></h1>
+      <p class="scene-description">Where the jungle keeps its oldest secrets.</p>
+      <div class="location-rule"></div>
+      <p class="location-caption">TEMPLE COMPLEX <span>—</span> EST. 1200 BCE</p>
+    </section>
+
+    <div class="discovery" aria-hidden="true">
+      <span class="discovery-icon">✳</span>
+      <span>ANCIENT SITE<br><b>UNEXPLORED</b></span>
+    </div>
+
+    <aside class="inventory-panel" aria-label="Artifact inventory" aria-live="polite">
+      <div class="inventory-heading"><span>RELICS</span><b><span id="inventory-count">0</span> <i>/ 3</i></b></div>
+      <div class="inventory-slots" aria-hidden="true">
+        <span class="inventory-slot" data-artifact-slot="sun-disc"><i></i></span>
+        <span class="inventory-slot" data-artifact-slot="jade-guardian"><i></i></span>
+        <span class="inventory-slot" data-artifact-slot="amber-shard"><i></i></span>
+      </div>
+      <div class="clue-progress"><span>FIELD NOTES</span><b><span id="clue-count">0</span> <i>/ 3</i></b></div>
+    </aside>
+    <p class="checkpoint-status" id="checkpoint-status" aria-live="polite" hidden></p>
+
+    <aside class="health-panel" aria-label="Explorer health">
+      <span class="health-label">VITALS</span>
+      <div class="health-hearts" id="health-hearts" role="img" aria-label="5 of 5 hearts">
+        <span class="health-heart is-full" data-heart="0" aria-hidden="true">♥</span>
+        <span class="health-heart is-full" data-heart="1" aria-hidden="true">♥</span>
+        <span class="health-heart is-full" data-heart="2" aria-hidden="true">♥</span>
+        <span class="health-heart is-full" data-heart="3" aria-hidden="true">♥</span>
+        <span class="health-heart is-full" data-heart="4" aria-hidden="true">♥</span>
+      </div>
+    </aside>
+
+    <p class="save-status" id="save-status" role="status" aria-live="polite" hidden></p>
+
+    <div class="pickup-toast" id="pickup-toast" role="status" aria-live="polite" aria-atomic="true">
+      <span class="pickup-spark" id="pickup-icon" aria-hidden="true">✧</span>
+      <span class="pickup-copy"><small>ARTIFACT RECOVERED</small><b id="pickup-name"></b></span>
+    </div>
+
+    <button class="interaction-prompt" id="interaction-prompt" type="button" aria-keyshortcuts="E" hidden>
+      <span class="prompt-key">E</span>
+      <span class="prompt-copy"><small id="interaction-caption">INSCRIPTION NEARBY</small><b id="interaction-title"></b></span>
+      <span class="desktop-inspect" id="interaction-action">READ</span>
+      <span class="mobile-inspect" id="mobile-interaction-action">TAP TO READ</span>
+    </button>
+
+    <button class="jump-button" id="jump-button" type="button" aria-label="Jump" aria-keyshortcuts="Space">
+      <span aria-hidden="true">↑</span><b>JUMP</b>
+    </button>
+
+    <section class="clue-overlay" id="clue-overlay" role="dialog" aria-modal="true" aria-labelledby="clue-title" aria-describedby="clue-body" hidden>
+      <article class="clue-card">
+        <button class="clue-close" id="clue-close" type="button" aria-label="Close field note">×</button>
+        <div class="clue-emblem" id="clue-symbol" aria-hidden="true"></div>
+        <p class="clue-kicker" id="clue-index">FIELD NOTE / 01</p>
+        <h2 id="clue-title"></h2>
+        <p class="clue-body" id="clue-body"></p>
+        <div class="clue-card-footer">
+          <span>TRANSLATION ADDED TO FIELD NOTES</span>
+          <button id="clue-dismiss" type="button">CONTINUE <kbd>ESC</kbd></button>
+        </div>
+      </article>
+    </section>
+
+    <footer class="bottombar">
+      <div class="status"><span class="status-indicator"></span> ENVIRONMENT STABLE <span class="status-divider">·</span> 18:42</div>
+      <div class="ambient-note" aria-label="Movement controls">
+        <span class="desktop-hint">A / D OR ← / → <b>MOVE</b> · SPACE <b>JUMP</b> · E <b>INTERACT</b></span>
+        <span class="mobile-hint">TAP TO MOVE · USE JUMP BUTTON</span>
+      </div>
+      <button class="phase level-manager-toggle" id="level-manager-toggle" type="button" aria-haspopup="dialog" aria-controls="level-manager" aria-expanded="false">
+        LEVEL <b id="level-current">01</b><span class="phase-line"></span><span class="phase-total" id="level-total">03</span>
+      </button>
+    </footer>
+
+    <section class="main-menu-overlay" id="main-menu-overlay" role="dialog" aria-modal="true" aria-labelledby="main-menu-title">
+      <div class="menu-atmosphere" aria-hidden="true">
+        <div class="menu-light-rays"></div>
+        <div class="menu-foliage menu-foliage-left">
+          <span class="menu-leaf"></span><span class="menu-leaf"></span><span class="menu-leaf"></span><span class="menu-leaf"></span>
+        </div>
+        <div class="menu-foliage menu-foliage-right">
+          <span class="menu-leaf"></span><span class="menu-leaf"></span><span class="menu-leaf"></span><span class="menu-leaf"></span>
+        </div>
+        <div class="menu-particles">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="main-menu-content">
+        <div class="menu-seal" aria-hidden="true"><span>✧</span></div>
+        <p class="main-menu-eyebrow"><span></span> AN EXPEDITION INTO THE UNKNOWN <span></span></p>
+        <h2 class="main-menu-title" id="main-menu-title">LOST<br><em>EXPLORER</em></h2>
+        <div class="menu-title-divider" aria-hidden="true"><span></span><i>✧</i><span></span></div>
+        <p class="main-menu-tagline" id="main-menu-tagline">Buried ruins awaken beneath a forgotten jungle.</p>
+
+        <div class="main-menu-home" id="main-menu-home">
+          <button class="menu-button menu-button-primary" id="menu-start-game" type="button">
+            <span>START EXPEDITION</span><span class="menu-button-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="menu-button menu-button-secondary" id="menu-open-levels" type="button">
+            <span>CHOOSE YOUR LEVEL</span><span class="menu-button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <div class="menu-current-level">
+            <span>YOUR FIRST EXPEDITION</span>
+            <b>LEVEL <span id="menu-current-level">01</span> <i>·</i> <span id="menu-current-title">THE SUNKEN SANCTUM</span></b>
+          </div>
+        </div>
+
+        <div class="menu-level-screen" id="menu-level-screen" hidden>
+          <div class="menu-level-heading">
+            <p id="menu-level-heading-kicker">EXPEDITION 01 · CHOOSE YOUR PATH</p>
+            <h3 id="menu-level-heading-title">The sanctum waits below.</h3>
+          </div>
+          <div class="level-options menu-level-options" id="menu-level-options"></div>
+          <div class="menu-level-actions">
+            <button class="menu-button menu-button-secondary menu-back-button" id="menu-level-back" type="button">← BACK</button>
+            <button class="menu-button menu-button-primary menu-begin-button" id="menu-start-level" type="button">
+              <span>BEGIN LEVEL 01</span><span class="menu-button-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="main-menu-footnote"><span>WASD / ARROWS</span> TO EXPLORE <i>·</i> NO TIME LIMIT</p>
+      </div>
+    </section>
+
+    <section class="intro-overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-subtitle" tabindex="-1" hidden>
+      <div class="intro-atmosphere" aria-hidden="true">
+        <div class="intro-sun"></div>
+        <div class="intro-mist intro-mist-far"></div>
+        <div class="intro-mist intro-mist-near"></div>
+        <div class="intro-particles">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="intro-glyphs">
+          <span>☼</span><span>≋</span><span>ᚣ</span>
+        </div>
+      </div>
+      <div class="intro-blackout" aria-hidden="true"></div>
+      <div class="intro-content">
+        <p class="intro-kicker"><span></span> <span id="intro-kicker-text">PROLOGUE · LEVEL 01</span> <span></span></p>
+        <h2 class="intro-title" id="intro-title">THE SUNKEN SANCTUM</h2>
+        <p class="intro-subtitle" id="intro-subtitle">Beneath the roots, an ancient world is waking.</p>
+        <div class="intro-rule" aria-hidden="true"><span></span><i>✧</i><span></span></div>
+        <p class="intro-caption" id="intro-caption">THE JUNGLE HAS KEPT THIS SECRET FOR CENTURIES.</p>
+        <div class="intro-actions">
+          <button class="intro-enter" id="intro-enter" type="button">ENTER THE SANCTUM <span aria-hidden="true">→</span></button>
+          <button class="intro-back" id="intro-back" type="button">← BACK TO MAIN MENU</button>
+        </div>
+      </div>
+      <p class="intro-skip-hint" id="intro-skip-hint" role="status" aria-live="polite" hidden>PRESS ANY KEY TO SKIP</p>
+      <span class="intro-corner intro-corner-top" aria-hidden="true">FIELD NOTE / 01</span>
+      <span class="intro-corner intro-corner-bottom" aria-hidden="true">AN EXPEDITION INTO THE UNKNOWN</span>
+    </section>
+
+    <section class="level-overlay" id="level-manager" role="dialog" aria-modal="true" aria-labelledby="level-manager-title" hidden>
+      <article class="level-card">
+        <button class="level-close" id="level-manager-close" type="button" aria-label="Close level manager">×</button>
+        <p class="level-kicker">EXPEDITION MAP</p>
+        <h2 id="level-manager-title">Choose a level</h2>
+        <p class="level-description">Complete each expedition to uncover the next path.</p>
+        <div class="level-options" id="level-options"></div>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay" id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <article class="gameplay-card">
+        <p class="gameplay-kicker">EXPEDITION PAUSED</p>
+        <h2 id="pause-title">Take a breath</h2>
+        <p class="gameplay-description">Your place in the sanctum is saved.</p>
+        <div class="gameplay-actions-list">
+          <button class="gameplay-primary" id="pause-resume" type="button">RESUME</button>
+          <button class="gameplay-secondary" id="pause-settings" type="button">SETTINGS</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay" id="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <article class="gameplay-card">
+        <button class="gameplay-close" id="settings-close" type="button" aria-label="Close settings">×</button>
+        <p class="gameplay-kicker">EXPEDITION OPTIONS</p>
+        <h2 id="settings-title">Settings</h2>
+        <label class="gameplay-setting">
+          <span><b>Reduced gameplay motion</b><small>Shorten cinematic and gate animations.</small></span>
+          <input id="reduced-game-motion" type="checkbox">
+        </label>
+        <label class="gameplay-setting">
+          <span><b>Control hints</b><small>Show movement and jump guidance.</small></span>
+          <input id="show-control-hints" type="checkbox" checked>
+        </label>
+        <button class="gameplay-primary settings-done" id="settings-done" type="button">DONE</button>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay" id="gate-puzzle-overlay" role="dialog" aria-modal="true" aria-labelledby="gate-puzzle-title" aria-describedby="gate-puzzle-description" hidden>
+      <article class="gameplay-card gate-puzzle-card">
+        <button class="gameplay-close" id="gate-puzzle-close" type="button" aria-label="Close gate puzzle">×</button>
+        <p class="gameplay-kicker">THE THREE OFFERINGS</p>
+        <h2 id="gate-puzzle-title">Wake the Sun Gate</h2>
+        <p class="gameplay-description" id="gate-puzzle-description">Choose the relics in the order revealed by the inscriptions.</p>
+        <ol class="gate-sequence" id="gate-sequence" aria-label="Offering sequence">
+          <li data-sequence-slot="0">I <span>FIRST</span></li>
+          <li data-sequence-slot="1">II <span>SECOND</span></li>
+          <li data-sequence-slot="2">III <span>THIRD</span></li>
+        </ol>
+        <div class="gate-offerings" id="gate-offerings"></div>
+        <p class="gameplay-feedback" id="gate-puzzle-feedback" role="status" aria-live="polite">Read the field notes for the sequence.</p>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay" id="journal-overlay" role="dialog" aria-modal="true" aria-labelledby="journal-title" hidden>
+      <article class="gameplay-card journal-card">
+        <button class="gameplay-close" id="journal-close" type="button" aria-label="Close field notes">×</button>
+        <p class="gameplay-kicker">DISCOVERED INSCRIPTIONS</p>
+        <h2 id="journal-title">Field notes</h2>
+        <p class="gameplay-description" id="journal-empty">No inscriptions recorded yet. Explore the glowing marks to uncover clues.</p>
+        <div class="journal-entries" id="journal-entries"></div>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay victory-overlay" id="victory-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+      <article class="gameplay-card victory-card">
+        <p class="gameplay-kicker" id="victory-kicker">LEVEL 03 · THE OBSIDIAN CANOPY</p>
+        <div class="victory-seal" aria-hidden="true">✧</div>
+        <h2 id="victory-title">The expedition is complete</h2>
+        <p class="gameplay-description">The last gate opens. Every relic and inscription has been uncovered.</p>
+        <button class="gameplay-primary" id="victory-continue" type="button">RETURN TO MENU</button>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay relic-inspection-overlay" id="relic-inspection-overlay" role="dialog" aria-modal="true" aria-labelledby="relic-inspection-title" hidden>
+      <article class="gameplay-card">
+        <button class="gameplay-close" id="relic-inspection-close" type="button" aria-label="Close relic history">×</button>
+        <p class="gameplay-kicker" id="relic-inspection-kicker">RELIC HISTORY</p>
+        <h2 id="relic-inspection-title"></h2>
+        <p class="gameplay-description" id="relic-inspection-history"></p>
+        <div class="gameplay-actions-list">
+          <button class="gameplay-primary" id="relic-collect" type="button">ADD TO INVENTORY</button>
+          <button class="gameplay-secondary" id="relic-inspection-leave" type="button">LEAVE IN PLACE</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="gameplay-overlay gameover-overlay" id="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title" hidden>
+      <article class="gameplay-card">
+        <p class="gameplay-kicker">EXPEDITION LOST</p>
+        <h2 id="gameover-title">The jungle claims another explorer</h2>
+        <p class="gameplay-description">All five hearts are gone. Restart this level to try the route again.</p>
+        <div class="gameplay-actions-list">
+          <button class="gameplay-primary" id="gameover-restart" type="button">RESTART LEVEL</button>
+          <button class="gameplay-secondary" id="gameover-menu" type="button">RETURN TO MENU</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="level-transition" id="level-transition" aria-hidden="true" hidden>
+      <div class="transition-darkness"></div>
+      <div class="transition-particles"><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div>
+      <div class="transition-copy">
+        <p id="transition-kicker">THE GATE HAS OPENED</p>
+        <h2 id="transition-title">THE VEILED ZIGGURAT</h2>
+        <span id="transition-subtitle">A harder path waits beyond the threshold.</span>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

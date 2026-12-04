@@ -2183,7 +2183,7 @@
 
     const characterScale = Math.min(width / 1280, height / 720);
     ctx.save();
-    ctx.translate(width * .43, height * .79);
+    ctx.translate(width * .36, height * .79);
     ctx.scale(characterScale, characterScale);
     ctx.fillStyle = "rgba(5, 12, 12, .68)";
     ctx.beginPath();

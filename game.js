@@ -207,7 +207,7 @@
         { x: 1260, y: 400, width: 45, height: 42, axis: "x", amplitude: 90, speed: 2.7, phase: .2 },
         { x: 2700, y: 465, width: 50, height: 45, axis: "y", amplitude: 60, speed: 2.8, phase: 1 },
         { x: 3470, y: 460, width: 48, height: 42, axis: "x", amplitude: 115, speed: 3, phase: 1.9 },
-        { x: 4410, y: 370, width: 30, height: 20, axis: "y", amplitude: 16, speed: 2.8, phase: 2.5 },
+        { x: 4410, y: 350, width: 30, height: 20, axis: "y", amplitude: 30, speed: 1, phase: 2.5 },
         { x: 5500, y: 440, width: 52, height: 45, axis: "x", amplitude: 100, speed: 3.3, phase: 3.1 }
       ]
     }

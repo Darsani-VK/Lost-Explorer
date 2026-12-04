@@ -138,7 +138,9 @@
       hazards: [
         { x: 1500, y: 335, width: 30, height: 18, axis: "x", amplitude: 22, speed: 1.15, phase: .2 },
         { x: 3490, y: 340, width: 30, height: 18, axis: "y", amplitude: 16, speed: 1.2, phase: 1.2 },
-        { x: 4915, y: 340, width: 32, height: 18, axis: "x", amplitude: 25, speed: 1.3, phase: 2.1 }
+        { x: 4915, y: 340, width: 32, height: 18, axis: "x", amplitude: 25, speed: 1.3, phase: 2.1 },
+        { x: 4390, y: 400, width: 30, height: 18, axis: "x", amplitude: 26, speed: 1.35, phase: .6 },
+        { x: 5385, y: 395, width: 30, height: 18, axis: "x", amplitude: 28, speed: 1.45, phase: 2.4 }
       ]
     },
     3: {
@@ -202,7 +204,7 @@
         makeClue("l3-seal-clue", "The Last Keeper", "ᚣ", "roots", 4630, 455, "obsidian-seal", "The Obsidian Seal is last. Its dark pedestal lies beyond the final split in the canopy.")
       ],
       hazards: [
-        { x: 1260, y: 500, width: 45, height: 42, axis: "x", amplitude: 90, speed: 2.7, phase: .2 },
+        { x: 1260, y: 400, width: 45, height: 42, axis: "x", amplitude: 90, speed: 2.7, phase: .2 },
         { x: 2700, y: 465, width: 50, height: 45, axis: "y", amplitude: 60, speed: 2.8, phase: 1 },
         { x: 3470, y: 460, width: 48, height: 42, axis: "x", amplitude: 115, speed: 3, phase: 1.9 },
         { x: 4450, y: 470, width: 50, height: 44, axis: "y", amplitude: 68, speed: 3.1, phase: 2.5 },

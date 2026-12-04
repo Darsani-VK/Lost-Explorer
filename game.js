@@ -360,6 +360,7 @@
     player.jumpRequested = false;
     player.target = null;
     player.z = 0;
+    camera.zoom = 1;
     camera.x = BASE_WIDTH / 2;
     camera.y = BASE_HEIGHT / 2;
     checkpoint.x = player.x;
@@ -2056,6 +2057,7 @@
     endingCinematic = {
       startedAt: performance.now(),
       elapsed: 0,
+      lastUpdatedAt: performance.now(),
       startX: player.x,
       startY: player.y,
       startCameraX: camera.x,
@@ -2089,7 +2091,8 @@
     player.x = endingCinematic.startX + (gate.x + 92 - endingCinematic.startX) * easedApproach;
     player.y = endingCinematic.startY;
     player.facingX = 1;
-    player.walkTime += Math.min(.05, Math.max(0, (time - lastTime) / 1000)) * 2;
+    player.walkTime += Math.min(.05, Math.max(0, (time - endingCinematic.lastUpdatedAt) / 1000)) * 2;
+    endingCinematic.lastUpdatedAt = time;
     camera.x = endingCinematic.startCameraX + (gate.x + 26 - endingCinematic.startCameraX) * easedApproach;
     camera.zoom = 1 + .12 * easedApproach;
 
@@ -3282,8 +3285,9 @@
     }
   }
 
-  function continueAfterVictory() {
+  function returnToMainMenu() {
     document.getElementById("ending-cinematic").hidden = true;
+    paused = false;
     openMainMenu();
   }
 
@@ -3809,7 +3813,7 @@
       scaleX = height / BASE_HEIGHT;
       scaleY = scaleX;
     }
-    context.translate(width / 2 - camera.x * scaleX, height / 2 - camera.y * scaleY);
+    context.translate(width / 2 - camera.x * scaleX * camera.zoom, height / 2 - camera.y * scaleY * camera.zoom);
     context.scale(scaleX * camera.zoom, scaleY * camera.zoom);
     drawAdventureBackdrop(context, time);
     drawWorldPlatforms(context, time);
@@ -3919,7 +3923,6 @@
   const settingsOverlay = document.getElementById("settings-overlay");
   const gatePuzzleOverlay = document.getElementById("gate-puzzle-overlay");
   const journalOverlay = document.getElementById("journal-overlay");
-  const victoryOverlay = document.getElementById("victory-overlay");
   interactionPrompt.addEventListener("click", () => {
     if (nearbyGate) interactWithGate();
     else if (nearbyArtifact) openRelicInspection(nearbyArtifact);
@@ -3964,7 +3967,7 @@
     button.addEventListener("click", () => chooseGateOffering(button.dataset.offering));
   });
   document.getElementById("ending-play-again").addEventListener("click", playAgainFromBeginning);
-  document.getElementById("ending-main-menu").addEventListener("click", continueAfterVictory);
+  document.getElementById("ending-main-menu").addEventListener("click", returnToMainMenu);
   document.getElementById("relic-inspection-close").addEventListener("click", closeRelicInspection);
   document.getElementById("relic-inspection-leave").addEventListener("click", closeRelicInspection);
   document.getElementById("relic-collect").addEventListener("click", () => collectNearbyArtifacts(performance.now()));

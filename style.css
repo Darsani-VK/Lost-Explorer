@@ -646,9 +646,10 @@ h1 em { color: #d0b77e; font-weight: 400; }
 }
 .ending-blackout,
 .ending-flash { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
-.ending-blackout { background: #02040a; opacity: 0; transition: opacity 2.2s ease-in-out; }
+.ending-blackout { background: #02040a; opacity: 0; transition: opacity 1.1s ease-in-out; }
 .ending-flash { background: #fff0c8; opacity: 0; }
 .ending-cinematic.is-flashing .ending-flash { animation: ending-gate-flash .9s ease-out both; }
+.ending-cinematic.is-flashing .ending-blackout { opacity: 1; }
 .ending-cinematic.is-revealing .ending-blackout { opacity: 0; }
 .ending-copy {
   position: relative;
@@ -1543,7 +1544,10 @@ h1 em { color: #d0b77e; font-weight: 400; }
   .transition-particles span { opacity: .35; }
   .ending-flash { opacity: .12; }
   .ending-blackout { opacity: 0; }
-  .ending-kicker, .ending-title, .ending-quote, .ending-the-end { opacity: 1; transform: none; }
+  .ending-cinematic.is-revealing .ending-kicker,
+  .ending-cinematic.is-title-visible .ending-title,
+  .ending-cinematic.is-quote-visible .ending-quote,
+  .ending-cinematic.is-end-visible .ending-the-end { opacity: 1; transform: none; }
   .ending-actions { opacity: 1; transform: none; }
 }
 

@@ -97,44 +97,48 @@
       sequenceOrder: ["moon-circlet", "storm-vessel", "jade-heart"],
       platforms: [
         platform("l2-start", 0, 610, 850, "ground", true),
-        platform("l2-bridge-a", 900, 575, 200, "broken"),
-        platform("l2-step-a", 1110, 535, 200, "stone"),
-        platform("l2-moving-a", 1320, 520, 200, "moving", false, { axis: "x", amplitude: 18, speed: .7, phase: .2 }),
-        platform("l2-step-b", 1520, 500, 200, "stone"),
-        platform("l2-moon-pedestal", 1720, 475, 200, "pedestal"),
-        platform("l2-crumble-a", 1920, 510, 200, "crumbling"),
-        platform("l2-moving-b", 2120, 530, 200, "moving", false, { axis: "y", amplitude: 6, speed: .7, phase: .8 }),
-        platform("l2-bridge-b", 2320, 520, 200, "broken"),
-        platform("l2-step-c", 2520, 495, 200, "stone"),
-        platform("l2-checkpoint-a", 2720, 550, 250, "checkpoint", true),
-        platform("l2-step-d", 3010, 510, 200, "stone"),
-        platform("l2-storm-pedestal", 3220, 475, 200, "pedestal"),
-        platform("l2-moving-c", 3430, 505, 200, "moving", false, { axis: "x", amplitude: 18, speed: .7, phase: 1.5 }),
-        platform("l2-step-e", 3640, 490, 200, "stone"),
-        platform("l2-checkpoint-b", 3850, 550, 260, "checkpoint", true),
-        platform("l2-step-f", 4150, 510, 220, "stone"),
-        platform("l2-moving-d", 4370, 530, 220, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 2.1 }),
-        platform("l2-heart-pedestal", 4590, 500, 220, "pedestal"),
-        platform("l2-bridge-d", 4820, 525, 210, "broken"),
-        platform("l2-crumble-c", 5040, 530, 210, "crumbling"),
-        platform("l2-step-g", 5290, 520, 220, "stone"),
-        platform("l2-moving-e", 5510, 535, 200, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 3 }),
-        platform("l2-approach", 5710, 580, 260, "ground", true),
-        platform("l2-final-step", 5990, 570, 190, "stone"),
+        platform("l2-bridge-a", 890, 575, 155, "broken"),
+        platform("l2-step-a", 1085, 535, 130, "stone"),
+        platform("l2-moving-a", 1260, 555, 130, "moving", false, { axis: "x", amplitude: 35, speed: 1.2, phase: .2 }),
+        platform("l2-step-b", 1445, 510, 130, "stone"),
+        platform("l2-moon-pedestal", 1630, 465, 115, "pedestal"),
+        platform("l2-crumble-a", 1800, 510, 130, "crumbling"),
+        platform("l2-moving-b", 1985, 545, 125, "moving", false, { axis: "y", amplitude: 16, speed: 1, phase: .8 }),
+        platform("l2-bridge-b", 2170, 520, 145, "broken"),
+        platform("l2-step-c", 2370, 475, 120, "stone"),
+        platform("l2-checkpoint-a", 2575, 550, 180, "checkpoint", true),
+        platform("l2-step-d", 2850, 510, 135, "stone"),
+        platform("l2-storm-pedestal", 3050, 465, 115, "pedestal"),
+        platform("l2-moving-c", 3240, 520, 130, "moving", false, { axis: "x", amplitude: 35, speed: 1.2, phase: 1.5 }),
+        platform("l2-bridge-c", 3430, 485, 145, "broken"),
+        platform("l2-crumble-b", 3650, 535, 115, "crumbling"),
+        platform("l2-step-e", 3840, 485, 125, "stone"),
+        platform("l2-checkpoint-b", 4040, 550, 175, "checkpoint", true),
+        platform("l2-step-f", 4290, 510, 125, "stone"),
+        platform("l2-moving-d", 4480, 550, 125, "moving", false, { axis: "x", amplitude: 28, speed: 1.25, phase: 2.1 }),
+        platform("l2-heart-pedestal", 4650, 500, 115, "pedestal"),
+        platform("l2-bridge-d", 4860, 520, 145, "broken"),
+        platform("l2-crumble-c", 5060, 550, 120, "crumbling"),
+        platform("l2-step-g", 5260, 505, 115, "stone"),
+        platform("l2-moving-e", 5450, 550, 125, "moving", false, { axis: "x", amplitude: 35, speed: 1.35, phase: 3 }),
+        platform("l2-approach", 5660, 610, 330, "ground", true),
+        platform("l2-final-step", 5960, 550, 120, "stone"),
         platform("l2-gate-court", 6180, 610, 670, "ground", true)
       ],
       artifacts: [
-        makeArtifact("moon-circlet", "Moon Circlet", "disc", 1785, 443, "l2-moon-pedestal", "This pale silver-gold circlet was worn by the ziggurat's night-watchers. Its inner band records the first phase of the mountain calendar."),
-        makeArtifact("storm-vessel", "Storm Vessel", "shard", 3285, 443, "l2-storm-pedestal", "A sealed vessel that still hums before the rain. The etched spiral describes the storm that hid the upper stairs."),
-        makeArtifact("jade-heart", "Jade Heart", "idol", 4655, 468, "l2-heart-pedestal", "A green stone heart held by a tiny guardian. Its inscription names it as the final offering to the summit gate.")
+        makeArtifact("moon-circlet", "Moon Circlet", "disc", 1688, 433, "l2-moon-pedestal", "This pale silver-gold circlet was worn by the ziggurat's night-watchers. Its inner band records the first phase of the mountain calendar."),
+        makeArtifact("storm-vessel", "Storm Vessel", "shard", 3108, 433, "l2-storm-pedestal", "A sealed vessel that still hums before the rain. The etched spiral describes the storm that hid the upper stairs."),
+        makeArtifact("jade-heart", "Jade Heart", "idol", 4708, 468, "l2-heart-pedestal", "A green stone heart held by a tiny guardian. Its inscription names it as the final offering to the summit gate.")
       ],
       clues: [
-        makeClue("l2-moon-clue", "The Night Calendar", "☼", "gate", 1710, 455, "moon-circlet", "The Moon Circlet rests on the narrow ledge. Its light begins the offering sequence."),
-        makeClue("l2-storm-clue", "The Storm Record", "≋", "water", 3210, 455, "storm-vessel", "After the Moon comes the Storm Vessel. Search above the moving bridge, where rainwater once gathered."),
-        makeClue("l2-heart-clue", "The Summit Vow", "ᚣ", "roots", 4560, 480, "jade-heart", "The Jade Heart is last. The summit path narrows, but the guardian's mark remains above the clouds.")
+        makeClue("l2-moon-clue", "The Night Calendar", "☼", "gate", 1660, 455, "moon-circlet", "The Moon Circlet rests on the narrow ledge. Its light begins the offering sequence."),
+        makeClue("l2-storm-clue", "The Storm Record", "≋", "water", 3075, 455, "storm-vessel", "After the Moon comes the Storm Vessel. Search above the moving bridge, where rainwater once gathered."),
+        makeClue("l2-heart-clue", "The Summit Vow", "ᚣ", "roots", 4690, 480, "jade-heart", "The Jade Heart is last. The summit path narrows, but the guardian's mark remains above the clouds.")
       ],
       hazards: [
-        { x: 1440, y: 425, width: 26, height: 14, axis: "x", amplitude: 14, speed: .65, phase: .1 }
+        { x: 1500, y: 335, width: 30, height: 18, axis: "x", amplitude: 22, speed: 1.15, phase: .2 },
+        { x: 3490, y: 340, width: 30, height: 18, axis: "y", amplitude: 16, speed: 1.2, phase: 1.2 },
+        { x: 4915, y: 340, width: 32, height: 18, axis: "x", amplitude: 25, speed: 1.3, phase: 2.1 }
       ]
     },
     3: {
@@ -3570,7 +3574,7 @@
   }
 
   function platformCollapseDelay() {
-    return currentLevelId === 2 ? 3 : 1.15;
+    return currentLevelId === 2 ? 2 : 1.15;
   }
 
   function updateWorldMotion(dt, time) {

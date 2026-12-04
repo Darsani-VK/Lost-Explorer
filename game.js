@@ -10,6 +10,11 @@
   const INTRO_SKIP_DELAY_MS = 3000;
   const INTRO_EXIT_DURATION_MS = 900;
   const LEVEL_TRANSITION_DURATION_MS = 3600;
+  const ENDING_REVEAL_START_MS = 2800;
+  const ENDING_TITLE_DELAY_MS = 4100;
+  const ENDING_QUOTE_DELAY_MS = 5900;
+  const ENDING_END_DELAY_MS = 8100;
+  const ENDING_BUTTONS_DELAY_MS = 10400;
   const SAVE_KEY = "lostExplorer.campaign.v2";
   const LEGACY_SAVE_KEY = "lostExplorer.level1.v1";
   const PLAYER_WIDTH = 30;
@@ -269,6 +274,8 @@
   let gatePuzzleOpen = false;
   let levelCompleted = false;
   let victoryDismissed = false;
+  let endingCinematic = null;
+  let endingPlayed = false;
   let settingsFromPause = false;
   let settings = { reduceMotion: false, showControlHints: true };
   let saveTimeout = 0;
@@ -476,6 +483,9 @@
   }
 
   function startNewExpedition() {
+    endingCinematic = null;
+    endingPlayed = false;
+    document.getElementById("ending-cinematic").hidden = true;
     loadLevelDefinition(currentLevelId, false);
     pendingNewExpedition = true;
     campaign.activeLevel = currentLevelId;
@@ -554,7 +564,6 @@
       document.getElementById("gameover-overlay").hidden = false;
       document.getElementById("gameover-restart").focus({ preventScroll: true });
     }
-    if (currentLevelId === 3 && levelCompleted && !victoryDismissed && !gameTransitioning) showVictory();
     refreshNearbyClue();
   }
 
@@ -564,6 +573,8 @@
     levelTransitionTimeout = 0;
     gameStarted = false;
     gameTransitioning = false;
+    endingCinematic = null;
+    document.getElementById("ending-cinematic").hidden = true;
     document.getElementById("level-transition").hidden = true;
     document.querySelector(".game-shell").classList.remove("is-playing-level");
     updateCheckpointDisplay();
@@ -1734,8 +1745,34 @@
 
   function drawAncientGate(ctx) {
     const progress = gate.openProgress;
+    const endingCharge = endingCinematic
+      ? Math.min(1, endingCinematic.elapsed / 1900)
+      : currentLevelId === levels.length && gate.opened && nearbyGate
+        ? .13 + (Math.sin(performance.now() / 360) + 1) * .045
+        : 0;
     ctx.save();
     ctx.translate(gate.x, gate.y);
+    if (endingCharge > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const aura = ctx.createRadialGradient(0, 94, 8, 0, 94, 190);
+      aura.addColorStop(0, `rgba(255, 227, 151, ${.65 * endingCharge})`);
+      aura.addColorStop(.4, `rgba(208, 170, 94, ${.3 * endingCharge})`);
+      aura.addColorStop(1, "rgba(208, 170, 94, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(-190, -90, 380, 310);
+      for (let index = 0; index < 18; index++) {
+        const angle = timeSafeNow() / 700 + index * Math.PI * 2 / 18;
+        const radius = 82 + Math.sin(angle * 2) * 9;
+        const particleX = Math.cos(angle) * radius;
+        const particleY = 88 + Math.sin(angle) * radius;
+        ctx.fillStyle = `rgba(255, 235, 183, ${(.35 + .55 * ((Math.sin(angle * 3) + 1) / 2)) * endingCharge})`;
+        ctx.beginPath();
+        ctx.arc(particleX, particleY, 1.2 + endingCharge * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     ctx.beginPath();
     ctx.moveTo(-74, 180);
     ctx.lineTo(-74, 67);
@@ -1790,8 +1827,10 @@
     panel(false);
     ctx.restore();
 
-    ctx.strokeStyle = gate.solved ? "rgba(228, 199, 123, .92)" : "rgba(198, 185, 143, .68)";
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = endingCharge > 0
+      ? `rgba(255, 230, 163, ${.7 + endingCharge * .3})`
+      : gate.solved ? "rgba(228, 199, 123, .92)" : "rgba(198, 185, 143, .68)";
+    ctx.lineWidth = 6 + endingCharge * 3;
     ctx.beginPath();
     ctx.moveTo(-78, 180);
     ctx.lineTo(-78, 68);
@@ -1979,6 +2018,10 @@
     });
   }
 
+  function timeSafeNow() {
+    return endingCinematic ? endingCinematic.elapsed : performance.now();
+  }
+
   function updateGateAnimation(time) {
     if (!gameStarted || !gate.animating || paused || gameTransitioning) return;
     const remainingDuration = Math.max(100, 2600 * (1 - gate.animationStartProgress));
@@ -2001,11 +2044,180 @@
     refreshNearbyClue();
   }
 
-  function showVictory() {
+  function canCompleteExpedition() {
+    return currentLevelId === levels.length
+      && gate.opened
+      && levels.slice(0, -1).every((level) => campaign.levels[level.id] && campaign.levels[level.id].completed === true);
+  }
+
+  function beginEndingCinematic() {
+    if (endingPlayed || endingCinematic || !canCompleteExpedition()) return;
+    endingPlayed = true;
+    endingCinematic = {
+      startedAt: performance.now(),
+      elapsed: 0,
+      startX: player.x,
+      startY: player.y,
+      startCameraX: camera.x,
+      revealStarted: false,
+      finished: false
+    };
+    gameTransitioning = true;
     paused = true;
-    document.getElementById("victory-kicker").textContent = `LEVEL 03 · ${activeLevel.title.toUpperCase()}`;
-    document.getElementById("victory-overlay").hidden = false;
-    document.getElementById("victory-continue").focus({ preventScroll: true });
+    player.vx = 0;
+    player.verticalVelocity = 0;
+    player.jumpRequested = false;
+    player.target = null;
+    pressedKeys.clear();
+    cancelJoystickInput();
+    document.getElementById("interaction-prompt").hidden = true;
+    document.getElementById("ending-actions").hidden = true;
+    const overlay = document.getElementById("ending-cinematic");
+    overlay.classList.remove("is-flashing", "is-revealing", "is-title-visible", "is-quote-visible", "is-end-visible", "is-finished");
+    overlay.classList.add("is-approaching");
+    overlay.hidden = false;
+    saveLevelOneProgress();
+  }
+
+  function updateEndingCinematic(time) {
+    if (!endingCinematic) return;
+    const motionScale = settings.reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? .55 : 1;
+    const elapsed = (time - endingCinematic.startedAt) / motionScale;
+    endingCinematic.elapsed = elapsed;
+    const approach = Math.min(1, elapsed / 2100);
+    const easedApproach = 1 - Math.pow(1 - approach, 3);
+    player.x = endingCinematic.startX + (gate.x + 92 - endingCinematic.startX) * easedApproach;
+    player.y = endingCinematic.startY;
+    player.facingX = 1;
+    player.walkTime += Math.min(.05, Math.max(0, (time - lastTime) / 1000)) * 2;
+    camera.x = endingCinematic.startCameraX + (gate.x + 26 - endingCinematic.startCameraX) * easedApproach;
+    camera.zoom = 1 + .12 * easedApproach;
+
+    const overlay = document.getElementById("ending-cinematic");
+    if (elapsed >= 1850) overlay.classList.add("is-flashing");
+    if (elapsed >= ENDING_REVEAL_START_MS && !endingCinematic.revealStarted) {
+      endingCinematic.revealStarted = true;
+      overlay.classList.remove("is-approaching", "is-flashing");
+      overlay.classList.add("is-revealing");
+    }
+    if (elapsed >= ENDING_TITLE_DELAY_MS) overlay.classList.add("is-title-visible");
+    if (elapsed >= ENDING_QUOTE_DELAY_MS) overlay.classList.add("is-quote-visible");
+    if (elapsed >= ENDING_END_DELAY_MS) overlay.classList.add("is-end-visible");
+    if (elapsed >= ENDING_BUTTONS_DELAY_MS && !endingCinematic.finished) {
+      endingCinematic.finished = true;
+      overlay.classList.add("is-finished");
+      document.getElementById("ending-actions").hidden = false;
+      document.getElementById("ending-play-again").focus({ preventScroll: true });
+      saveLevelOneProgress();
+    }
+  }
+
+  function drawEndingLandscape(ctx, time) {
+    const horizon = height * .64;
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, "#111b2b");
+    sky.addColorStop(.42, "#39485a");
+    sky.addColorStop(.67, "#bd8d69");
+    sky.addColorStop(1, "#17251f");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const sunX = width * .7;
+    const sunY = horizon - height * .055 + Math.sin(time / 1800) * 3;
+    const glow = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, height * .42);
+    glow.addColorStop(0, "rgba(255, 225, 167, .88)");
+    glow.addColorStop(.12, "rgba(251, 207, 142, .36)");
+    glow.addColorStop(1, "rgba(239, 188, 132, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = "rgba(36, 48, 57, .62)";
+    ctx.beginPath();
+    ctx.moveTo(0, horizon + height * .08);
+    for (let index = 0; index <= 8; index++) {
+      const x = width * index / 8;
+      const peak = horizon - height * (.15 + (index % 3) * .045);
+      ctx.lineTo(x, peak);
+      ctx.lineTo(x + width / 16, horizon + height * .1);
+    }
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(22, 38, 34, .72)";
+    ctx.beginPath();
+    ctx.moveTo(0, horizon + height * .18);
+    for (let index = 0; index <= 10; index++) {
+      const x = width * index / 10;
+      ctx.lineTo(x, horizon - height * (.035 + Math.sin(index * 2 + time / 2600) * .018));
+      ctx.lineTo(x + width / 20, horizon + height * .2);
+    }
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+
+    const ground = ctx.createLinearGradient(0, horizon, 0, height);
+    ground.addColorStop(0, "rgba(35, 48, 38, .32)");
+    ground.addColorStop(1, "#101a17");
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, horizon, width, height - horizon);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let index = 0; index < 28; index++) {
+      const drift = (time * (.009 + index % 4 * .002) + index * 97) % (height * .92);
+      const x = (index * 173.7 + Math.sin(time / 1700 + index) * 28) % width;
+      const y = height - drift;
+      const alpha = .2 + (Math.sin(time / 520 + index * 1.7) + 1) * .2;
+      ctx.fillStyle = `rgba(255, 221, 160, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 1 + (index % 3) * .55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const characterScale = Math.min(width / 1280, height / 720);
+    ctx.save();
+    ctx.translate(width * .43, height * .79);
+    ctx.scale(characterScale, characterScale);
+    ctx.fillStyle = "rgba(5, 12, 12, .68)";
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 39, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#17201e";
+    ctx.beginPath();
+    ctx.moveTo(-11, -66);
+    ctx.quadraticCurveTo(-22, -52, -20, -32);
+    ctx.lineTo(-27, 0);
+    ctx.lineTo(-12, 0);
+    ctx.lineTo(-5, -24);
+    ctx.lineTo(3, 0);
+    ctx.lineTo(18, 0);
+    ctx.lineTo(11, -39);
+    ctx.lineTo(17, -59);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#252a24";
+    ctx.beginPath();
+    ctx.arc(0, -78, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(229, 198, 137, .65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-10, -87);
+    ctx.quadraticCurveTo(0, -101, 11, -87);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function playAgainFromBeginning() {
+    endingCinematic = null;
+    endingPlayed = false;
+    currentLevelId = 1;
+    campaign.activeLevel = 1;
+    startNewExpedition();
   }
 
   function beginGateOpening() {
@@ -2026,6 +2238,7 @@
   function startLevelTransition() {
     if (currentLevelId >= 3 || !gate.opened || gameTransitioning) return;
     const nextLevelId = currentLevelId + 1;
+    camera.zoom = 1;
     const next = levelBlueprints[nextLevelId];
     campaign.unlockedLevel = Math.max(campaign.unlockedLevel, nextLevelId);
     levelCompleted = true;
@@ -2057,6 +2270,7 @@
     document.getElementById("level-transition").hidden = true;
     document.getElementById("level-transition").classList.remove("is-revealing");
     currentLevelId = nextLevelId;
+    camera.zoom = 1;
     campaign.activeLevel = nextLevelId;
     loadLevelDefinition(nextLevelId, false);
     gameStarted = false;
@@ -2691,7 +2905,6 @@
     document.getElementById("pickup-name").textContent = "";
     document.getElementById("pickup-icon").textContent = "✧";
     document.getElementById("gameover-overlay").hidden = true;
-    document.getElementById("victory-overlay").hidden = true;
     document.getElementById("relic-inspection-overlay").hidden = true;
     document.getElementById("clue-overlay").hidden = true;
     document.getElementById("gate-puzzle-overlay").hidden = true;
@@ -2707,8 +2920,7 @@
     const prompt = document.getElementById("interaction-prompt");
     const promptTitle = document.getElementById("interaction-title");
     const promptCaption = document.getElementById("interaction-caption");
-    if (!gameStarted || activeClue || activeArtifact || gameOver || paused || journalOpen || gatePuzzleOpen
-      || (currentLevelId === 3 && levelCompleted && !victoryDismissed)) {
+    if (!gameStarted || activeClue || activeArtifact || gameOver || paused || journalOpen || gatePuzzleOpen || endingCinematic) {
       nearbyClue = null;
       nearbyArtifact = null;
       nearbyGate = false;
@@ -2895,7 +3107,7 @@
 
   function isMovementInputEnabled() {
     return gameStarted && !gameTransitioning && !activeClue && !activeArtifact && !levelManagerOpen
-      && !paused && !journalOpen && !gatePuzzleOpen && !gameOver;
+      && !paused && !journalOpen && !gatePuzzleOpen && !gameOver && !endingCinematic;
   }
 
   function openPauseMenu() {
@@ -2912,7 +3124,7 @@
   }
 
   function resumeGame() {
-    if (!paused || gameOver || currentLevelId === 3 && levelCompleted && !victoryDismissed) return;
+    if (!paused || gameOver || endingCinematic) return;
     if (gate.animating && gate.pauseStartedAt) {
       gate.animationStartedAt += performance.now() - gate.pauseStartedAt;
       gate.pauseStartedAt = 0;
@@ -2964,14 +3176,18 @@
   }
 
   function interactWithGate() {
-    if (!nearbyGate || paused || activeClue || activeArtifact || journalOpen || gatePuzzleOpen || gameOver) return;
+    if (!nearbyGate || paused || activeClue || activeArtifact || journalOpen || gatePuzzleOpen || gameOver || endingCinematic) return;
     if (gate.opened) {
       if (currentLevelId === 3) {
+        if (!canCompleteExpedition()) {
+          setSaveStatus("COMPLETE EVERY EXPEDITION BEFORE ENTERING THE FINAL GATE", false);
+          return;
+        }
         levelCompleted = true;
         campaign.levels[currentLevelId] = getActiveLevelProgress();
         campaign.levels[currentLevelId].completed = true;
         saveLevelOneProgress();
-        showVictory();
+        beginEndingCinematic();
       } else {
         startLevelTransition();
       }
@@ -3067,16 +3283,8 @@
   }
 
   function continueAfterVictory() {
-    document.getElementById("victory-overlay").hidden = true;
-    victoryDismissed = true;
-    paused = false;
-    gameStarted = false;
-    hasStartedGame = false;
-    document.querySelector(".game-shell").classList.remove("is-playing-level");
-    document.getElementById("main-menu-overlay").hidden = false;
-    document.getElementById("menu-start-game").textContent = "START EXPEDITION";
-    saveLevelOneProgress(true);
-    document.getElementById("menu-start-game").focus({ preventScroll: true });
+    document.getElementById("ending-cinematic").hidden = true;
+    openMainMenu();
   }
 
   function restartCurrentLevel() {
@@ -3586,8 +3794,14 @@
     lastTime = time;
     updatePlayer(dt, time);
     updateGateAnimation(time);
+    updateEndingCinematic(time);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.clearRect(0, 0, width, height);
+    if (endingCinematic && endingCinematic.elapsed >= ENDING_REVEAL_START_MS) {
+      drawEndingLandscape(context, time);
+      window.requestAnimationFrame(render);
+      return;
+    }
     context.save();
     let scaleX = width / BASE_WIDTH;
     let scaleY = height / BASE_HEIGHT;
@@ -3596,7 +3810,7 @@
       scaleY = scaleX;
     }
     context.translate(width / 2 - camera.x * scaleX, height / 2 - camera.y * scaleY);
-    context.scale(scaleX, scaleY);
+    context.scale(scaleX * camera.zoom, scaleY * camera.zoom);
     drawAdventureBackdrop(context, time);
     drawWorldPlatforms(context, time);
     drawMovingHazards(context, time);
@@ -3749,7 +3963,8 @@
   document.querySelectorAll("[data-offering]").forEach((button) => {
     button.addEventListener("click", () => chooseGateOffering(button.dataset.offering));
   });
-  document.getElementById("victory-continue").addEventListener("click", continueAfterVictory);
+  document.getElementById("ending-play-again").addEventListener("click", playAgainFromBeginning);
+  document.getElementById("ending-main-menu").addEventListener("click", continueAfterVictory);
   document.getElementById("relic-inspection-close").addEventListener("click", closeRelicInspection);
   document.getElementById("relic-inspection-leave").addEventListener("click", closeRelicInspection);
   document.getElementById("relic-collect").addEventListener("click", () => collectNearbyArtifacts(performance.now()));
@@ -3903,7 +4118,7 @@
     saveLevelOneProgress();
   });
   canvas.addEventListener("pointerdown", (event) => {
-    if (!gameStarted || gameTransitioning || paused || activeClue || activeArtifact || journalOpen || gatePuzzleOpen || gameOver) return;
+    if (!gameStarted || gameTransitioning || paused || activeClue || activeArtifact || journalOpen || gatePuzzleOpen || gameOver || endingCinematic) return;
     const bounds = canvas.getBoundingClientRect();
     const screenX = event.clientX - bounds.left;
     const walkable = getPlayerBounds();

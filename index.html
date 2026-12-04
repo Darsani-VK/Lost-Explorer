@@ -258,14 +258,19 @@
       </article>
     </section>
 
-    <section class="gameplay-overlay victory-overlay" id="victory-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
-      <article class="gameplay-card victory-card">
-        <p class="gameplay-kicker" id="victory-kicker">LEVEL 03 · THE OBSIDIAN CANOPY</p>
-        <div class="victory-seal" aria-hidden="true">✧</div>
-        <h2 id="victory-title">The expedition is complete</h2>
-        <p class="gameplay-description">The last gate opens. Every relic and inscription has been uncovered.</p>
-        <button class="gameplay-primary" id="victory-continue" type="button">RETURN TO MENU</button>
-      </article>
+    <section class="ending-cinematic" id="ending-cinematic" role="dialog" aria-modal="true" aria-labelledby="ending-title" hidden>
+      <div class="ending-blackout" aria-hidden="true"></div>
+      <div class="ending-flash" aria-hidden="true"></div>
+      <div class="ending-copy">
+        <p class="ending-kicker">THE LAST GATE · THE FINAL DISCOVERY</p>
+        <h2 id="ending-title">THE EXPEDITION IS COMPLETE</h2>
+        <p class="ending-quote">You have crossed every obstacle, survived every trial, and reached the end of your journey.</p>
+        <p class="ending-the-end">THE END</p>
+      </div>
+      <div class="ending-actions" id="ending-actions" hidden>
+        <button class="ending-button ending-button-primary" id="ending-play-again" type="button">PLAY AGAIN</button>
+        <button class="ending-button" id="ending-main-menu" type="button">RETURN TO MAIN MENU</button>
+      </div>
     </section>
 
     <section class="gameplay-overlay relic-inspection-overlay" id="relic-inspection-overlay" role="dialog" aria-modal="true" aria-labelledby="relic-inspection-title" hidden>

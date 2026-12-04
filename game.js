@@ -116,11 +116,11 @@
         platform("l2-moving-d", 4370, 530, 220, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 2.1 }),
         platform("l2-heart-pedestal", 4590, 500, 220, "pedestal"),
         platform("l2-bridge-d", 4820, 525, 210, "broken"),
-        platform("l2-crumble-c", 5040, 545, 210, "crumbling"),
-        platform("l2-step-g", 5270, 505, 210, "stone"),
-        platform("l2-moving-e", 5490, 535, 220, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 3 }),
-        platform("l2-approach", 5710, 610, 260, "ground", true),
-        platform("l2-final-step", 5990, 565, 190, "stone"),
+        platform("l2-crumble-c", 5040, 530, 210, "crumbling"),
+        platform("l2-step-g", 5290, 520, 220, "stone"),
+        platform("l2-moving-e", 5510, 535, 200, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 3 }),
+        platform("l2-approach", 5710, 580, 260, "ground", true),
+        platform("l2-final-step", 5990, 570, 190, "stone"),
         platform("l2-gate-court", 6180, 610, 670, "ground", true)
       ],
       artifacts: [
@@ -3570,7 +3570,7 @@
   }
 
   function platformCollapseDelay() {
-    return currentLevelId === 2 ? 2 : 1.15;
+    return currentLevelId === 2 ? 3 : 1.15;
   }
 
   function updateWorldMotion(dt, time) {

@@ -96,50 +96,45 @@
       gateY: 420,
       sequenceOrder: ["moon-circlet", "storm-vessel", "jade-heart"],
       platforms: [
-        platform("l2-start", 0, 610, 820, "ground", true),
-        platform("l2-bridge-a", 870, 575, 135, "broken"),
-        platform("l2-step-a", 1040, 530, 115, "stone"),
-        platform("l2-moving-a", 1195, 560, 110, "moving", false, { axis: "x", amplitude: 80, speed: 1.1, phase: .2 }),
-        platform("l2-step-b", 1370, 510, 110, "stone"),
-        platform("l2-moon-pedestal", 1530, 465, 100, "pedestal"),
-        platform("l2-crumble-a", 1680, 520, 100, "crumbling"),
-        platform("l2-moving-b", 1840, 570, 100, "moving", false, { axis: "y", amplitude: 15, speed: 1.2, phase: .8 }),
-        platform("l2-bridge-b", 2000, 530, 120, "broken"),
-        platform("l2-step-c", 2170, 475, 95, "stone"),
-        platform("l2-checkpoint-a", 2325, 550, 145, "checkpoint", true),
-        platform("l2-step-d", 2525, 500, 95, "stone"),
-        platform("l2-storm-pedestal", 2690, 445, 95, "pedestal"),
-        platform("l2-moving-c", 3010, 535, 90, "moving", false, { axis: "x", amplitude: 75, speed: 1.5, phase: 1.5 }),
-        platform("l2-bridge-c", 3255, 485, 105, "broken"),
-        platform("l2-crumble-b", 3440, 535, 82, "crumbling"),
-        platform("l2-step-e", 3610, 480, 90, "stone"),
-        platform("l2-checkpoint-b", 3790, 550, 135, "checkpoint", true),
-        platform("l2-step-f", 3990, 505, 90, "stone"),
-        platform("l2-moving-d", 4160, 550, 96, "moving", false, { axis: "x", amplitude: 40, speed: 1.5, phase: 2.1 }),
-        platform("l2-heart-pedestal", 4294, 500, 90, "pedestal"),
-        platform("l2-bridge-d", 4515, 510, 120, "broken"),
-        platform("l2-crumble-c", 4705, 555, 92, "crumbling"),
-        platform("l2-step-g", 4880, 505, 102, "stone"),
-        platform("l2-moving-e", 5070, 550, 94, "moving", false, { axis: "x", amplitude: 60, speed: 1.7, phase: 3 }),
-        platform("l2-approach", 5280, 610, 660, "ground", true),
-        platform("l2-final-step", 5990, 550, 120, "stone"),
+        platform("l2-start", 0, 610, 850, "ground", true),
+        platform("l2-bridge-a", 900, 575, 200, "broken"),
+        platform("l2-step-a", 1110, 535, 200, "stone"),
+        platform("l2-moving-a", 1320, 520, 200, "moving", false, { axis: "x", amplitude: 18, speed: .7, phase: .2 }),
+        platform("l2-step-b", 1520, 500, 200, "stone"),
+        platform("l2-moon-pedestal", 1720, 475, 200, "pedestal"),
+        platform("l2-crumble-a", 1920, 510, 200, "crumbling"),
+        platform("l2-moving-b", 2120, 530, 200, "moving", false, { axis: "y", amplitude: 6, speed: .7, phase: .8 }),
+        platform("l2-bridge-b", 2320, 520, 200, "broken"),
+        platform("l2-step-c", 2520, 495, 200, "stone"),
+        platform("l2-checkpoint-a", 2720, 550, 250, "checkpoint", true),
+        platform("l2-step-d", 3010, 510, 200, "stone"),
+        platform("l2-storm-pedestal", 3220, 475, 200, "pedestal"),
+        platform("l2-moving-c", 3430, 505, 200, "moving", false, { axis: "x", amplitude: 18, speed: .7, phase: 1.5 }),
+        platform("l2-step-e", 3640, 490, 200, "stone"),
+        platform("l2-checkpoint-b", 3850, 550, 260, "checkpoint", true),
+        platform("l2-step-f", 4150, 510, 220, "stone"),
+        platform("l2-moving-d", 4370, 530, 220, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 2.1 }),
+        platform("l2-heart-pedestal", 4590, 500, 220, "pedestal"),
+        platform("l2-bridge-d", 4820, 525, 210, "broken"),
+        platform("l2-crumble-c", 5040, 545, 210, "crumbling"),
+        platform("l2-step-g", 5270, 505, 210, "stone"),
+        platform("l2-moving-e", 5490, 535, 220, "moving", false, { axis: "x", amplitude: 10, speed: .55, phase: 3 }),
+        platform("l2-approach", 5710, 610, 260, "ground", true),
+        platform("l2-final-step", 5990, 565, 190, "stone"),
         platform("l2-gate-court", 6180, 610, 670, "ground", true)
       ],
       artifacts: [
-        makeArtifact("moon-circlet", "Moon Circlet", "disc", 1580, 433, "l2-moon-pedestal", "This pale silver-gold circlet was worn by the ziggurat's night-watchers. Its inner band records the first phase of the mountain calendar."),
-        makeArtifact("storm-vessel", "Storm Vessel", "shard", 2737, 413, "l2-storm-pedestal", "A sealed vessel that still hums before the rain. The etched spiral describes the storm that hid the upper stairs."),
-        makeArtifact("jade-heart", "Jade Heart", "idol", 4340, 468, "l2-heart-pedestal", "A green stone heart held by a tiny guardian. Its inscription names it as the final offering to the summit gate.")
+        makeArtifact("moon-circlet", "Moon Circlet", "disc", 1785, 443, "l2-moon-pedestal", "This pale silver-gold circlet was worn by the ziggurat's night-watchers. Its inner band records the first phase of the mountain calendar."),
+        makeArtifact("storm-vessel", "Storm Vessel", "shard", 3285, 443, "l2-storm-pedestal", "A sealed vessel that still hums before the rain. The etched spiral describes the storm that hid the upper stairs."),
+        makeArtifact("jade-heart", "Jade Heart", "idol", 4655, 468, "l2-heart-pedestal", "A green stone heart held by a tiny guardian. Its inscription names it as the final offering to the summit gate.")
       ],
       clues: [
-        makeClue("l2-moon-clue", "The Night Calendar", "☼", "gate", 1440, 465, "moon-circlet", "The Moon Circlet rests on the narrow ledge. Its light begins the offering sequence."),
-        makeClue("l2-storm-clue", "The Storm Record", "≋", "water", 2690, 460, "storm-vessel", "After the Moon comes the Storm Vessel. Search above the moving bridge, where rainwater once gathered."),
-        makeClue("l2-heart-clue", "The Summit Vow", "ᚣ", "roots", 4110, 465, "jade-heart", "The Jade Heart is last. The summit path narrows, but the guardian's mark remains above the clouds.")
+        makeClue("l2-moon-clue", "The Night Calendar", "☼", "gate", 1710, 455, "moon-circlet", "The Moon Circlet rests on the narrow ledge. Its light begins the offering sequence."),
+        makeClue("l2-storm-clue", "The Storm Record", "≋", "water", 3210, 455, "storm-vessel", "After the Moon comes the Storm Vessel. Search above the moving bridge, where rainwater once gathered."),
+        makeClue("l2-heart-clue", "The Summit Vow", "ᚣ", "roots", 4560, 480, "jade-heart", "The Jade Heart is last. The summit path narrows, but the guardian's mark remains above the clouds.")
       ],
       hazards: [
-        { x: 1128, y: 488, width: 32, height: 18, axis: "y", amplitude: 10, speed: 1.2, phase: .1 },
-        { x: 2395, y: 500, width: 34, height: 18, axis: "x", amplitude: 30, speed: 1.5, phase: 1 },
-        { x: 3530, y: 496, width: 38, height: 20, axis: "y", amplitude: 8, speed: 1.5, phase: 2 },
-        { x: 4775, y: 470, width: 40, height: 20, axis: "x", amplitude: 35, speed: 1.7, phase: 2.7 }
+        { x: 1440, y: 425, width: 26, height: 14, axis: "x", amplitude: 14, speed: .65, phase: .1 }
       ]
     },
     3: {
@@ -1957,7 +1952,7 @@
           ctx.stroke();
         }
         if (entry.type === "crumbling") {
-          const warning = Math.min(1, entry.collapseTimer / 1.15);
+          const warning = Math.min(1, entry.collapseTimer / platformCollapseDelay());
           if (warning > 0) {
             ctx.strokeStyle = `rgba(218, 164, 83, ${warning * .85})`;
             ctx.beginPath();
@@ -2770,6 +2765,16 @@
         checkpoint.label = typeof progress.checkpoint.label === "string" ? progress.checkpoint.label : "CHECKPOINT";
       }
     }
+    if (currentLevelId === 2 && progress.player && progress.player.grounded === true && !player.grounded) {
+      const support = platforms.find((entry) => entry.id === checkpoint.platformId);
+      if (support) {
+        player.x = checkpoint.x;
+        player.y = checkpoint.y;
+        player.verticalVelocity = 0;
+        player.platformId = support.id;
+        player.grounded = true;
+      }
+    }
     if (progress.gate && Array.isArray(progress.gate.sequence)) {
       const sequenceIsValid = progress.gate.sequence.length <= gateSequenceOrder.length
         && progress.gate.sequence.every((id, index) => id === gateSequenceOrder[index]);
@@ -3564,6 +3569,10 @@
     return false;
   }
 
+  function platformCollapseDelay() {
+    return currentLevelId === 2 ? 2 : 1.15;
+  }
+
   function updateWorldMotion(dt, time) {
     platforms.forEach((entry) => {
       const previousX = entry.currentX;
@@ -3588,9 +3597,16 @@
     });
 
     const support = platforms.find((entry) => entry.id === player.platformId);
+    if (currentLevelId === 2) {
+      platforms.forEach((entry) => {
+        if (entry.type === "crumbling" && (!player.grounded || player.platformId !== entry.id)) {
+          entry.collapseTimer = 0;
+        }
+      });
+    }
     if (support && support.type === "crumbling" && player.grounded) {
       support.collapseTimer += dt;
-      if (support.collapseTimer >= 1.15) {
+      if (support.collapseTimer >= platformCollapseDelay()) {
         support.hiddenUntil = time + 1800;
         support.collapseTimer = 0;
         player.grounded = false;
